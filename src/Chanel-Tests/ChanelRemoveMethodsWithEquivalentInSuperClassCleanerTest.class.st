@@ -44,6 +44,36 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveMet
 ]
 
 { #category : 'tests' }
+ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveMethodSendingSuper [
+
+	superClass compile: 'method
+	^super hash'.
+
+	class compile: 'method
+	^super hash'.
+
+	self runCleaner.
+
+	self assert: (superClass localSelectors includes: #method).
+	self assert: (class localSelectors includes: #method)
+]
+
+{ #category : 'tests' }
+ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveMethodSendingSuperInBlock [
+
+	superClass compile: 'method
+	^[ super hash ]'.
+
+	class compile: 'method
+	^[ super hash ]'.
+
+	self runCleaner.
+
+	self assert: (superClass localSelectors includes: #method).
+	self assert: (class localSelectors includes: #method)
+]
+
+{ #category : 'tests' }
 ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveMethodsFromTrait [
 	| trait |
 	trait := self createDefaultTrait.
