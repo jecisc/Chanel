@@ -13,10 +13,10 @@ Class {
 
 { #category : 'cleaning' }
 ChanelTestCaseNameCleaner >> clean [
-	self configuration definedTestCases iterator
-		| [ :class | class name endsWith: 'Tests' ] selectIt
-		| [ :class | self class environment hasClassNamed: class name allButLast ] rejectIt
-		> [ :class | self rename: class as: class name allButLast ] doIt
+
+	self configuration definedTestCases
+		select: [ :class | (class name endsWith: 'Tests') and: [ (self class environment hasClassNamed: class name allButLast) not ] ]
+		thenDo: [ :class | self rename: class as: class name allButLast ]
 ]
 
 { #category : 'cleaning' }

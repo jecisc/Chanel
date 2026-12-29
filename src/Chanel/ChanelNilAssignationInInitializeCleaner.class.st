@@ -16,6 +16,9 @@ Class {
 ChanelNilAssignationInInitializeCleaner >> clean [
 	"On the class side, #initialize can be executed again to reset the class, so its nil assignations are useful."
 
-	self configuration localMethods iterator | #isInstanceSide selectIt | [ :method | method selector = #initialize ] selectIt | [ :method | method ast nilAssignmentNodes isNotEmpty ] selectIt
-	| [ :method | method ast nilAssignmentNodes do: #removeAssignations ] doIt > #installAST doIt
+	self configuration localMethods
+		select: [ :method | method isInstanceSide and: [ method selector = #initialize and: [ method ast nilAssignmentNodes isNotEmpty ] ] ]
+		thenDo: [ :method |
+				method ast nilAssignmentNodes do: #removeAssignations.
+				method installAST ]
 ]

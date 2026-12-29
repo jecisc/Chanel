@@ -18,12 +18,14 @@ ChanelRemoveUnusedNodesFromASTCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelRemoveUnusedNodesFromASTCleaner >> clean [
-	(self configuration localMethods iterator
-		| #ast collectIt
-		| #allChildren flatCollectIt
-		| #canBeUselessNode selectIt
-		| [ :node | node allParents allSatisfy: #canHaveUselessChildren ] selectIt
-		| #removeFromTree doIt
-		| #methodNode collectIt
-		> Set) do: #install
+
+	| updatedASTs |
+	updatedASTs := Set new.
+	self configuration localMethods do: [ :method |
+			method ast allChildren
+				select: [ :node | node canBeUselessNode and: [ node allParents allSatisfy: #canHaveUselessChildren ] ]
+				thenDo: [ :node |
+						node removeFromTree.
+						updatedASTs add: node methodNode ] ].
+	updatedASTs do: #install
 ]

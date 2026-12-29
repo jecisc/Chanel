@@ -13,56 +13,45 @@ BaselineOfChanel >> baseline: spec [
 
 	<baseline>
 	spec for: #common do: [
-		self
-			iterators: spec;
-			tinyLogger: spec.
+			self tinyLogger: spec.
 
-		spec
-			package: 'Chanel' with: [ spec requires: #( 'Iterators' 'TinyLogger' ) ];
-			package: 'Chanel-Tests' with: [ spec requires: #( 'Chanel' ) ].
+			spec
+				package: 'Chanel' with: [ spec requires: #( 'TinyLogger' ) ];
+				package: 'Chanel-Tests' with: [ spec requires: #( 'Chanel' ) ].
 
-		spec
-			group: 'Core' with: #( 'Chanel' );
-			group: 'Tests' with: #( 'Chanel-Tests' ) ].
+			spec
+				group: 'Core' with: #( 'Chanel' );
+				group: 'Tests' with: #( 'Chanel-Tests' ) ].
 
 	spec for: (self pharoVersionsFrom: 11) do: [
-		spec
-			package: 'Chanel-Pharo11Plus' with: [ spec requires: #( 'Chanel' ) ];
-			package: 'Chanel-Pharo11Plus-Tests' with: [ spec requires: #( 'Chanel-Tests' 'Chanel-Pharo11Plus' ) ].
+			spec
+				package: 'Chanel-Pharo11Plus' with: [ spec requires: #( 'Chanel' ) ];
+				package: 'Chanel-Pharo11Plus-Tests' with: [ spec requires: #( 'Chanel-Tests' 'Chanel-Pharo11Plus' ) ].
 
-		spec
-			group: 'Core' with: #( 'Chanel-Pharo11Plus' );
-			group: 'Tests' with: #( 'Chanel-Pharo11Plus-Tests' ) ].
+			spec
+				group: 'Core' with: #( 'Chanel-Pharo11Plus' );
+				group: 'Tests' with: #( 'Chanel-Pharo11Plus-Tests' ) ].
 
-	spec for: #(#'pharo9.x' ) do: [
-		spec
-			package: 'Chanel-Pharo9';
-			package: 'Chanel' with: [ spec requires: #( 'Chanel-Pharo9' ) ] ].
+	spec for: #( #'pharo9.x' ) do: [
+			spec
+				package: 'Chanel-Pharo9';
+				package: 'Chanel' with: [ spec requires: #( 'Chanel-Pharo9' ) ] ].
 
 	spec for: #( #'pharo9.x' #'pharo10.x' #'pharo11.x' ) do: [
-		self pharoBackwardCompatibility: spec.
-		spec package: 'Chanel' with: [ spec requires: #( 'PharoBackwardCompatibility')] ].
+			self pharoBackwardCompatibility: spec.
+			spec package: 'Chanel' with: [ spec requires: #( 'PharoBackwardCompatibility' ) ] ].
 
 	"The prefix of the AST classes is RB up to Pharo 12 and OC since Pharo 13, so a package for each prefix extends them.
 	If the name of these packages began with `Chanel-`, Pharo 9 to 11 would mark Chanel as modified when they load them."
 	spec for: #( #'pharo9.x' #'pharo10.x' #'pharo11.x' #'pharo12.x' ) do: [
-		spec
-			package: 'ChanelAST-Pharo9To12';
-			package: 'Chanel' with: [ spec requires: #( 'ChanelAST-Pharo9To12' ) ] ].
+			spec
+				package: 'ChanelAST-Pharo9To12';
+				package: 'Chanel' with: [ spec requires: #( 'ChanelAST-Pharo9To12' ) ] ].
 
 	spec for: (self pharoVersionsFrom: 13) do: [
-		spec
-			package: 'ChanelAST-Pharo13Plus';
-			package: 'Chanel' with: [ spec requires: #( 'ChanelAST-Pharo13Plus' ) ] ]
-]
-
-{ #category : 'dependencies' }
-BaselineOfChanel >> iterators: spec [
-	spec
-		baseline: 'Iterators'
-		with: [ spec
-				loads: #('core' 'collections' 'shell-dsl' 'inspector-extensions');
-				repository: 'github://juliendelplanque/Iterators:v1.x.x/src' ]
+			spec
+				package: 'ChanelAST-Pharo13Plus';
+				package: 'Chanel' with: [ spec requires: #( 'ChanelAST-Pharo13Plus' ) ] ]
 ]
 
 { #category : 'dependencies' }

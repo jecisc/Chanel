@@ -112,10 +112,10 @@ ChanelProtocolsCleaner >> cleanCloseProtocolsOf: methods [
 
 { #category : 'cleaning' }
 ChanelProtocolsCleaner >> ensureTestMethodsAreInRightProtocol: methods [
-	methods iterator
-		| #isTestMethod selectIt
-		| [ :method | method protocolName beginsWith: 'test' ] rejectIt
-		> [ :method | method ensureProtocol: #tests ] doIt
+
+	methods
+		select: [ :method | method isTestMethod and: [ (method protocolName beginsWith: 'test') not ] ]
+		thenDo: [ :method | method ensureProtocol: #tests ]
 ]
 
 { #category : 'accessing' }
