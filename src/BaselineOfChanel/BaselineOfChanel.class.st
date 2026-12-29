@@ -47,13 +47,13 @@ BaselineOfChanel >> baseline: spec [
 	If the name of these packages began with `Chanel-`, Pharo 9 to 11 would mark Chanel as modified when they load them."
 	spec for: #( #'pharo9.x' #'pharo10.x' #'pharo11.x' #'pharo12.x' ) do: [
 		spec
-			package: 'Chanel' with: [ spec includes: #( 'ChanelAST-Pharo9To12' ) ];
-			package: 'ChanelAST-Pharo9To12' with: [ spec requires: #( 'Chanel' ) ] ].
+			package: 'ChanelAST-Pharo9To12';
+			package: 'Chanel' with: [ spec requires: #( 'ChanelAST-Pharo9To12' ) ] ].
 
 	spec for: (self pharoVersionsFrom: 13) do: [
 		spec
-			package: 'Chanel' with: [ spec includes: #( 'ChanelAST-Pharo13Plus' ) ];
-			package: 'ChanelAST-Pharo13Plus' with: [ spec requires: #( 'Chanel' ) ] ]
+			package: 'ChanelAST-Pharo13Plus';
+			package: 'Chanel' with: [ spec requires: #( 'ChanelAST-Pharo13Plus' ) ] ]
 ]
 
 { #category : 'dependencies' }

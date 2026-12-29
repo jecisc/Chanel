@@ -60,7 +60,7 @@ To update a version that is already in your image:
     		load ]
 ```
 
-The first load brings the new code, and the second one the packages that were added to Chanel. If Pharo asks what to do with unsaved changes, choose `Load`. If you cancel, Chanel is not updated.
+The first load brings the new code, and the second one the packages that were added to Chanel. If Pharo asks what to do with unsaved changes, choose `Load`.
 
 You can replace `master` by the tag of a release, but not by `v2.x.x`: Iceberg does not move a tag that it already has.
 
