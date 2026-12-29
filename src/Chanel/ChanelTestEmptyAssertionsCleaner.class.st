@@ -35,5 +35,6 @@ ChanelTestEmptyAssertionsCleaner >> rewriter [
 
 { #category : 'cleaning' }
 ChanelTestEmptyAssertionsCleaner >> scope [
-	^ self configuration definedTestCases
+
+	^ self configuration localMethodsOfTestCases
 ]

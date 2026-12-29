@@ -187,6 +187,12 @@ Chanel >> localMethods [
 ]
 
 { #category : 'accessing' }
+Chanel >> localMethodsOfTestCases [
+
+	^ self localMethods select: [ :method | method methodClass instanceSide isTestCase ]
+]
+
+{ #category : 'accessing' }
 Chanel >> localMethodsWithoutExtensions [
 	^ self localMethods reject: #isExtension
 ]

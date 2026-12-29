@@ -18,10 +18,10 @@ ChanelMethodRewriterCleaner class >> isAbstract [
 
 { #category : 'cleaning' }
 ChanelMethodRewriterCleaner >> clean [
+
 	| rewriter |
 	rewriter := self rewriter.
-	(self scope flatCollect: [ :class | class localMethods , class class localMethods ])
-		do: [ :method | (rewriter executeTree: method ast) ifTrue: [ method installAST ] ]
+	self scope do: [ :method | (rewriter executeTree: method ast) ifTrue: [ method installAST ] ]
 ]
 
 { #category : 'cleaning' }
@@ -33,7 +33,7 @@ ChanelMethodRewriterCleaner >> rewriter [
 
 { #category : 'cleaning' }
 ChanelMethodRewriterCleaner >> scope [
-	"Return all the classes whose methods needs to be cleaned. By default, all of them."
+	"Return all the methods that need to be cleaned. By default, all the methods of the packages, including their extensions of the classes of other packages."
 
-	^ self configuration definedClasses
+	^ self configuration localMethods
 ]
