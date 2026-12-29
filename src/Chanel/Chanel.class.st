@@ -19,7 +19,7 @@ Examples
  
 	Chanel perfume: packages using: { ChanelTestEqualityCleaner . ChanelProtocolsCleaner  }.
 	
-	""You can find the full list of cleaners running:""
+	""You can find the full list of cleaners, including those that are not run by default, running:""
 	
 	ChanelAbstractCleaner cleaners asArray
 
@@ -99,7 +99,8 @@ Chanel class >> perfume: aCollectionOfPackages [
 
 { #category : 'cleaning' }
 Chanel class >> perfume: aCollectionOfPackages forPharo: anInteger [
-	^ self perfume: aCollectionOfPackages using: ChanelAbstractCleaner cleaners forPharo: anInteger
+
+	^ self perfume: aCollectionOfPackages using: ChanelAbstractCleaner defaultCleaners forPharo: anInteger
 ]
 
 { #category : 'cleaning' }
