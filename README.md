@@ -31,6 +31,18 @@ To install the project in your Pharo image execute:
     	load
 ```
 
+To update a version that is already in your image, save your own changes to Chanel, then pull its repository in Iceberg. After that, execute the same script with `get` before `load`:
+
+```Smalltalk
+    Metacello new
+    	githubUser: 'jecisc' project: 'Chanel' commitish: 'v1.x.x' path: 'src';
+    	baseline: 'Chanel';
+    	get;
+    	load
+```
+
+If Pharo asks what to do with unsaved changes, choose `Load`. Do not skip this script: a pull alone, or a load without `get`, does not add the new packages of Chanel, and its cleaners then fail. The script also repairs an image in this state.
+
 To add it to your baseline:
 
 ```Smalltalk
