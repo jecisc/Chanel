@@ -17,11 +17,17 @@ ChanelClassifyUnclassifiedMethodsCleaner class >> requirements [
 ]
 
 { #category : 'cleaning' }
+ChanelClassifyUnclassifiedMethodsCleaner >> classify: aMethod [
+
+	MethodClassifier classify: aMethod.
+	aMethod protocolName = #'as yet unclassified' ifFalse: [ ('Method ' , aMethod printString , ' was categorized in ' , aMethod protocolName) record ]
+]
+
+{ #category : 'cleaning' }
 ChanelClassifyUnclassifiedMethodsCleaner >> clean [
-	self configuration definedClasses iterator
-		| [ :class | { class . class class }  ] flatCollectIt
-		| [ :class | class uncategorizedSelectors collect: [ :selector | class >> selector ] ] flatCollectIt
-		| [ :method | MethodClassifier classify: method ] doIt
-		| [ :method | method protocolName ~= #'as yet unclassified' ] selectIt
-		> [ :method |  ('Method ' , method printString , ' was categorized in ' , method protocolName) record ] doIt
+
+	self configuration definedClasses do: [ :class |
+			{
+				class.
+				class class } do: [ :side | side uncategorizedSelectors do: [ :selector | self classify: side >> selector ] ] ]
 ]

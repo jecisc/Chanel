@@ -20,10 +20,21 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelRemoveMethodsWithEquivalentInSuperClassCleaner >> clean [
-	"A super send does not start its lookup at the same class in the two methods, so we keep the methods with one."
+
+	self configuration definedClasses
+		reject: #isTrait
+		thenDo: [ :class |
+				class localMethods , class class localMethods
+					select: [ :method | self hasEquivalentInSuperClass: method ]
+					thenDo: #removeMethod ]
+]
+
+{ #category : 'testing' }
+ChanelRemoveMethodsWithEquivalentInSuperClassCleaner >> hasEquivalentInSuperClass: aMethod [
+	"A super send does not start its lookup at the same class in the two methods, so a method with one has no equivalent."
 
 	| overridenMethod |
-	self configuration definedClasses iterator | #isTrait rejectIt | [ :class | class localMethods , class class localMethods ] flatCollectIt | [ :method | method methodClass superclass isNil ] rejectIt
-	| [ :method | (overridenMethod := method methodClass superclass lookupSelector: method selector) isNil ] rejectIt | [ :method | method ast = overridenMethod ast ] selectIt
-	| [ :method | method sendNodes anySatisfy: #isSuperSend ] rejectIt > #removeMethod doIt
+	aMethod methodClass superclass ifNil: [ ^ false ].
+	overridenMethod := (aMethod methodClass superclass lookupSelector: aMethod selector) ifNil: [ ^ false ].
+	^ aMethod ast = overridenMethod ast and: [ aMethod sendNodes noneSatisfy: #isSuperSend ]
 ]

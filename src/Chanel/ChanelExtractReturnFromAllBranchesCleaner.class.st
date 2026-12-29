@@ -11,25 +11,32 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'testing' }
+ChanelExtractReturnFromAllBranchesCleaner >> canExtractReturnFrom: aNode [
+
+	^ aNode isMessage and: [
+			  aNode isCascaded not and: [
+				  (aNode parent isLast: aNode) and: [ aNode isConditionNecessarilyExecutingABranch and: [ aNode arguments allSatisfy: [ :argument | argument isBlock and: [ argument lastStatementIsReturn ] ] ] ] ] ]
+]
+
 { #category : 'cleaning' }
 ChanelExtractReturnFromAllBranchesCleaner >> clean [
   (self cleanASTs: (self configuration localMethods collect: #ast)) do: #install
 ]
 
 { #category : 'cleaning' }
-ChanelExtractReturnFromAllBranchesCleaner >> cleanASTs: aCollectionOfMethods [
+ChanelExtractReturnFromAllBranchesCleaner >> cleanASTs: aCollectionOfASTs [
 	"In the end we run again the cleaning on ASTs because we can have case of nested conditionals each of the having returns in their branches."
 
-	^ (aCollectionOfMethods iterator
-		| #allChildren flatCollectIt
-		| #isMessage selectIt
-		| #isCascaded rejectIt
-		| [ :node | node parent isLast: node ] selectIt
-		| #isConditionNecessarilyExecutingABranch selectIt
-		| [ :node | node arguments allSatisfy: #isBlock ] selectIt
-		| [ :node | node arguments allSatisfy: #lastStatementIsReturn ] selectIt
-		| [ :node | node arguments do: #inlineLastStatement ] doIt
-		| #wrapsInReturn doIt
-		| #methodNode collectIt
-		> Set) ifNotEmpty: [ :updatedASTs | self cleanASTs: updatedASTs. updatedASTs ]
+	| updatedASTs |
+	updatedASTs := Set new.
+	aCollectionOfASTs do: [ :ast |
+			ast allChildren
+				select: [ :node | self canExtractReturnFrom: node ]
+				thenDo: [ :node |
+						node arguments do: #inlineLastStatement.
+						node wrapsInReturn.
+						updatedASTs add: node methodNode ] ].
+	updatedASTs ifNotEmpty: [ self cleanASTs: updatedASTs ].
+	^ updatedASTs
 ]

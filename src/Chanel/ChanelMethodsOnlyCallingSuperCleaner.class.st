@@ -18,10 +18,10 @@ ChanelMethodsOnlyCallingSuperCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelMethodsOnlyCallingSuperCleaner >> clean [
+
 	| matcher |
 	matcher := ChanelAST parseTreeSearcherClass justSendsSuper.
-	self configuration localMethods iterator
-		| #hasPragma rejectIt
-		| [ :method | matcher executeMethod: method ast initialAnswer: false ] selectIt
-		> #removeMethod doIt
+	self configuration localMethods
+		select: [ :method | method hasPragma not and: [ matcher executeMethod: method ast initialAnswer: false ] ]
+		thenDo: #removeMethod
 ]

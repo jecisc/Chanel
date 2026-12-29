@@ -13,7 +13,8 @@ Class {
 
 { #category : 'cleaning' }
 ChanelDuplicatedMethodFromTraitCleaner >> clean [
-	self configuration definedClasses iterator
-		| #hasTraitComposition selectIt
-		> #removeDuplicatedMethodsFromTrait doIt
+
+	self configuration definedClasses
+		select: #hasTraitComposition
+		thenDo: #removeDuplicatedMethodsFromTrait
 ]

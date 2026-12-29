@@ -27,38 +27,36 @@ ChanelEnsureSuperIsCalledCleaner >> clean [
 
 { #category : 'cleaning' }
 ChanelEnsureSuperIsCalledCleaner >> ensureSuperInitializeForMethods: methods [
-	methods iterator
-		| #isInstanceSide selectIt
-		| [ :method | method selector = #initialize ] selectIt
-		| #hasMessages selectIt
-		| [ :method | method sendNodes noneSatisfy: [ :node | node isSuperSendTo: #initialize ] ] selectIt
 
-		| [ :method | method ast body addNodeFirst: (ChanelAST messageNodeClass superSendTo: #initialize) ] doIt
-		> #installAST doIt
+	methods
+		select: [ :method | method isInstanceSide and: [ method selector = #initialize and: [ method hasMessages and: [ method sendNodes noneSatisfy: [ :node | node isSuperSendTo: #initialize ] ] ] ] ]
+		thenDo: [ :method |
+				method ast body addNodeFirst: (ChanelAST messageNodeClass superSendTo: #initialize).
+				method installAST ]
 ]
 
 { #category : 'cleaning' }
 ChanelEnsureSuperIsCalledCleaner >> ensureSuperSetUpForMethods: methods [
-	methods iterator
-		| [ :method | method methodClass isTestCase ] selectIt
-		| [ :method | method selector = #setUp ] selectIt
-		| #hasMessages selectIt
-		| [ :method | method sendNodes first isSuperSendTo: #setUp ] rejectIt
 
-		| [ :method | method ast sendNodes select: [ :each | each isSuperSendTo: #setUp ] thenDo: #removeFromTree ] doIt
-		| [ :method | method ast body addNodeFirst: (ChanelAST messageNodeClass superSendTo: #setUp) ] doIt
-		> #installAST doIt
+	methods
+		select: [ :method | method methodClass isTestCase and: [ method selector = #setUp and: [ method hasMessages and: [ (method sendNodes first isSuperSendTo: #setUp) not ] ] ] ]
+		thenDo: [ :method |
+				method ast sendNodes
+					select: [ :node | node isSuperSendTo: #setUp ]
+					thenDo: #removeFromTree.
+				method ast body addNodeFirst: (ChanelAST messageNodeClass superSendTo: #setUp).
+				method installAST ]
 ]
 
 { #category : 'cleaning' }
 ChanelEnsureSuperIsCalledCleaner >> ensureSuperTearDownForMethods: methods [
-	methods iterator
-		| [ :method | method methodClass isTestCase ] selectIt
-		| [ :method | method selector = #tearDown ] selectIt
-		| #hasMessages selectIt
-		| [ :method | method sendNodes last isSuperSendTo: #tearDown ] rejectIt
 
-		| [ :method | method ast sendNodes select: [ :each | each isSuperSendTo: #tearDown ] thenDo: #removeFromTree ] doIt
-		| [ :method | method ast body addNodeLast: (ChanelAST messageNodeClass superSendTo: #tearDown) ] doIt
-		>	#installAST doIt
+	methods
+		select: [ :method | method methodClass isTestCase and: [ method selector = #tearDown and: [ method hasMessages and: [ (method sendNodes last isSuperSendTo: #tearDown) not ] ] ] ]
+		thenDo: [ :method |
+				method ast sendNodes
+					select: [ :node | node isSuperSendTo: #tearDown ]
+					thenDo: #removeFromTree.
+				method ast body addNodeLast: (ChanelAST messageNodeClass superSendTo: #tearDown).
+				method installAST ]
 ]
