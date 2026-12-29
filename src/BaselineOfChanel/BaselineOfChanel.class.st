@@ -18,7 +18,10 @@ BaselineOfChanel >> baseline: spec [
 			tinyLogger: spec.
 
 		spec
-			package: 'Chanel' with: [ spec requires: #( 'Iterators' 'TinyLogger' ) ];
+			package: 'Chanel' with: [
+				spec
+					requires: #( 'Iterators' 'TinyLogger' );
+					postLoadDoIt: #checkChanelIsUpdated ];
 			package: 'Chanel-Tests' with: [ spec requires: #( 'Chanel' ) ].
 
 		spec
@@ -54,6 +57,17 @@ BaselineOfChanel >> baseline: spec [
 		spec
 			package: 'Chanel' with: [ spec includes: #( 'ChanelAST-Pharo13Plus' ) ];
 			package: 'ChanelAST-Pharo13Plus' with: [ spec requires: #( 'Chanel' ) ] ]
+]
+
+{ #category : 'actions' }
+BaselineOfChanel >> checkChanelIsUpdated [
+	"Up to v2.0.0, the package Chanel extended the AST classes itself. If it still does, the user has cancelled its update.
+	The packages loaded next would then replace these methods and the changes made to them, so stop here."
+
+	('Chanel' asPackage extensionMethods anySatisfy: [ :method |
+		 #( 'RB' 'OC' ) anySatisfy: [ :prefix | method methodClass name beginsWith: prefix ] ]) ifFalse: [ ^ self ].
+
+	self error: 'Chanel was not updated, so the load stops to keep your changes. Save them, then load Chanel again and choose Load.'
 ]
 
 { #category : 'dependencies' }
