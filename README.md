@@ -26,32 +26,45 @@ To install the project in your Pharo image execute:
 
 ```Smalltalk
     Metacello new
-    	githubUser: 'jecisc' project: 'Chanel' commitish: 'v1.x.x' path: 'src';
+    	githubUser: 'jecisc' project: 'Chanel' commitish: 'v2.x.x' path: 'src';
     	baseline: 'Chanel';
     	load
 ```
 
-To update a version that is already in your image, save your own changes to Chanel, then pull its repository in Iceberg. After that, execute the same script with `get` before `load`:
-
-```Smalltalk
-    Metacello new
-    	githubUser: 'jecisc' project: 'Chanel' commitish: 'v1.x.x' path: 'src';
-    	baseline: 'Chanel';
-    	get;
-    	load
-```
-
-If Pharo asks what to do with unsaved changes, choose `Load`. Do not skip this script: a pull alone, or a load without `get`, does not add the new packages of Chanel, and its cleaners then fail. The script also repairs an image in this state.
+Pharo 15 needs a version newer than v2.0.0. Until this version is released, replace `v2.x.x` by `master`.
 
 To add it to your baseline:
 
 ```Smalltalk
     spec
     	baseline: 'Chanel'
-    	with: [ spec repository: 'github://jecisc/Chanel:v1.x.x/src' ]
+    	with: [ spec repository: 'github://jecisc/Chanel:v2.x.x/src' ]
 ```
 
-Note that you can replace the #v1.x.x by another branch such as #development or a tag such as #v1.0.0, #v1.? or #v1.1.?.
+Note that you can replace the #v2.x.x by another branch such as #master or a tag such as #v2.0.0, #v2.? or #v2.0.?.
+
+### Update
+
+To update a version that is already in your image:
+
+1. Save your own changes to Chanel.
+2. Select the repository of Chanel in Iceberg. If it is on a branch, pull. If it is on a tag, fetch.
+3. Execute this script:
+
+```Smalltalk
+    2 timesRepeat: [
+    	Metacello new
+    		githubUser: 'jecisc' project: 'Chanel' commitish: 'master' path: 'src';
+    		baseline: 'Chanel';
+    		get;
+    		load ]
+```
+
+The first load brings the new code, and the second one the packages that were added to Chanel. If Pharo asks what to do with unsaved changes, choose `Load`. If you cancel, Chanel is not updated.
+
+You can replace `master` by the tag of a release, but not by `v2.x.x`: Iceberg does not move a tag that it already has.
+
+If the cleaners fail after another way to update, such as a pull alone, the same steps repair them.
 
 ## Quick start
 
@@ -107,7 +120,7 @@ Thus, it should be safe to depend on a fixed major version and moving minor vers
 | Version 	| Compatible Pharo versions 		|
 |-------------	|---------------------------	|
 | 1.x.x       	| Pharo 70, 80, 90, 10, 11		|
-| 2.x.x       	| Pharo 90, 10, 11, 12, 13, 14, 15		|
+| 2.x.x       	| Pharo 90, 10, 11, 12, 13, 14, 15 (after v2.0.0)		|
 
 ## Contact
 
