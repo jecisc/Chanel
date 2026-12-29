@@ -1,7 +1,7 @@
-Extension { #name : 'OCVariableNode' }
+Extension { #name : 'RBVariableNode' }
 
-{ #category : '*Chanel' }
-OCVariableNode >> canBeUselessNode [
+{ #category : '*ChanelAST-Pharo9To12' }
+RBVariableNode >> canBeUselessNode [
 	"This is an ugly hack.
 	Pharo AST has a bug to know if a temporary is a declaration or a usage. See https://github.com/pharo-project/pharo/issues/6277
 
@@ -16,16 +16,16 @@ OCVariableNode >> canBeUselessNode [
 	^ super canBeUselessNode
 ]
 
-{ #category : '*Chanel' }
-OCVariableNode >> declaringScope [
+{ #category : '*ChanelAST-Pharo9To12' }
+RBVariableNode >> declaringScope [
 	| ancestor |
 	ancestor := self parent.
 	[ ancestor isNil ] whileFalse: [ (ancestor hasTemporaryNamed: self name) ifTrue: [ ^ ancestor ] ].
 	self error: 'Undeclared temporary'
 ]
 
-{ #category : '*Chanel' }
-OCVariableNode >> inlineAssignment [
+{ #category : '*ChanelAST-Pharo9To12' }
+RBVariableNode >> inlineAssignment [
 	"Replace the assignment in which I am by its value without the assignation to the temporary."
 
 	self parent isAssignment
@@ -33,8 +33,8 @@ OCVariableNode >> inlineAssignment [
 		ifFalse: [ "This might happen for dead temporaries. See testRemoveTemporary2." self removeFromTree ]
 ]
 
-{ #category : '*Chanel' }
-OCVariableNode >> inlineTemporary [
+{ #category : '*ChanelAST-Pharo9To12' }
+RBVariableNode >> inlineTemporary [
 	"Can be called only if the temporary is not read. Will remove the temporary declaration and inline the assignments."
 
 	self declaringScope
@@ -42,13 +42,13 @@ OCVariableNode >> inlineTemporary [
 		removeTemporaryNamed: self name
 ]
 
-{ #category : '*Chanel' }
-OCVariableNode >> isNotReadOnce [
+{ #category : '*ChanelAST-Pharo9To12' }
+RBVariableNode >> isNotReadOnce [
 	^ self declaringScope allChildren noneSatisfy: [ :node | (node isTempNamed: self name) and: [ node isRead ] ]
 ]
 
-{ #category : '*Chanel' }
-OCVariableNode >> isTempNamed: aSymbol [
+{ #category : '*ChanelAST-Pharo9To12' }
+RBVariableNode >> isTempNamed: aSymbol [
 
 	^ self class environment
 		  at: #CopiedLocalVariable

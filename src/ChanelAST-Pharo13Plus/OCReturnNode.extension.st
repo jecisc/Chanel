@@ -1,11 +1,11 @@
 Extension { #name : 'OCReturnNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCReturnNode >> canHaveUselessChildren [
 	^ false
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCReturnNode >> inline [
 	self replaceWith: self value
 ]

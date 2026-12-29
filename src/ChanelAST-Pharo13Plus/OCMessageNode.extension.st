@@ -1,11 +1,11 @@
 Extension { #name : 'OCMessageNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCMessageNode >> canHaveUselessChildren [
 	^ false
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCMessageNode >> inlineAssignationFromArguments [
 	| variable |
 	variable := self arguments anyOne lastAssignmentVariable.
@@ -16,29 +16,29 @@ OCMessageNode >> inlineAssignationFromArguments [
 	self replaceWith: (OCAssignmentNode variable: variable value: self copy)
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCMessageNode >> isConditionNecessarilyExecutingABranch [
 	"I contains a collection of conditionals that will always end up executing one of their branch. So we know that at least one of the argument will be executed."
 
 	^ #(#ifTrue:ifFalse: #ifFalse:ifTrue: #ifNil:ifNotNil: #ifNotNil:ifNil: #ifEmpty:ifNotEmpty: #ifNotEmpty:ifEmpty: #ifExists:ifAbsent:) includes: self selector
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCMessageNode >> isSelfSendTo: aSelector [
 	^ self isSelfSend and: [  self selector = aSelector ]
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCMessageNode >> isSuperSendTo: aSelector [
 	^ self isSuperSend and: [  self selector = aSelector ]
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCMessageNode class >> superSendTo: aSelector [
   ^self receiver: OCVariableNode superNode selector: aSelector
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCMessageNode >> wrapsInReturn [
 	self parent isReturn ifTrue: [ ^ self ].
 

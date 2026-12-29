@@ -17,7 +17,7 @@ Class {
 
 { #category : 'cleaning' }
 ChanelMethodAliasesCleaner >> rewriter [
-	^ OCParseTreeRewriter new
+	^ ChanelAST parseTreeRewriterClass new
 		replace: '`@receiver notEmpty' with: '`@receiver isNotEmpty';
 		replace: '`@receiver notNil' with: '`@receiver isNotNil';
 		replace: '`@receiver includesAnyOf: `@arg' with: '`@receiver includesAny: `@arg';

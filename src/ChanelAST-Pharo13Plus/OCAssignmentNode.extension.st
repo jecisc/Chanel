@@ -1,16 +1,16 @@
 Extension { #name : 'OCAssignmentNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCAssignmentNode >> canHaveUselessChildren [
 	^ false
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCAssignmentNode >> inline [
 	self replaceWith: self value
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCAssignmentNode >> removeAssignations [
 	"In case the assignation is in an assignation, we want to remove the parent aswel."
 

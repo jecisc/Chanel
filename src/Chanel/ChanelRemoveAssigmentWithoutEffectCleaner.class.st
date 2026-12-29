@@ -18,7 +18,7 @@ ChanelRemoveAssigmentWithoutEffectCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelRemoveAssigmentWithoutEffectCleaner >> rewriter [
-	^ OCParseTreeRewriter new
+	^ ChanelAST parseTreeRewriterClass new
 		replace: '`var := `var' with: '';
 		yourself
 ]

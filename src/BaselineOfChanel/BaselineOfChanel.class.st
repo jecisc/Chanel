@@ -8,16 +8,6 @@ Class {
 	#package : 'BaselineOfChanel'
 }
 
-{ #category : 'doits' }
-BaselineOfChanel >> aliasASTClasses [
-	"The prefix of the AST classes is RB up to Pharo 12 and OC since Pharo 13. Chanel extends them under their new names, so these names need to exist before it is loaded."
-
-	self removeASTExtensions.
-	#( #ProgramNode #ArrayNode #AssignmentNode #BlockNode #LiteralArrayNode #MessageNode #MethodNode #PragmaNode #ReturnNode #VariableNode
-	   #ParseTreeRewriter #ParseTreeSearcher #SimpleFormatter ) do: [ :name |
-		self class environment at: ('OC' , name) asSymbol put: (self class environment at: ('RB' , name) asSymbol) ]
-]
-
 { #category : 'baselines' }
 BaselineOfChanel >> baseline: spec [
 
@@ -53,8 +43,17 @@ BaselineOfChanel >> baseline: spec [
 		self pharoBackwardCompatibility: spec.
 		spec package: 'Chanel' with: [ spec requires: #( 'PharoBackwardCompatibility')] ].
 
+	"The prefix of the AST classes is RB up to Pharo 12 and OC since Pharo 13, so a package for each prefix extends them.
+	If the name of these packages began with `Chanel-`, Pharo 9 to 11 would mark Chanel as modified when they load them."
 	spec for: #( #'pharo9.x' #'pharo10.x' #'pharo11.x' #'pharo12.x' ) do: [
-		spec package: 'Chanel' with: [ spec preLoadDoIt: #aliasASTClasses ] ]
+		spec
+			package: 'Chanel' with: [ spec includes: #( 'ChanelAST-Pharo9To12' ) ];
+			package: 'ChanelAST-Pharo9To12' with: [ spec requires: #( 'Chanel' ) ] ].
+
+	spec for: (self pharoVersionsFrom: 13) do: [
+		spec
+			package: 'Chanel' with: [ spec includes: #( 'ChanelAST-Pharo13Plus' ) ];
+			package: 'ChanelAST-Pharo13Plus' with: [ spec requires: #( 'Chanel' ) ] ]
 ]
 
 { #category : 'dependencies' }
@@ -81,19 +80,6 @@ BaselineOfChanel >> pharoVersionsFrom: aVersion [
 { #category : 'accessing' }
 BaselineOfChanel >> projectClass [
 	^ MetacelloCypressBaselineProject
-]
-
-{ #category : 'doits' }
-BaselineOfChanel >> removeASTExtensions [
-	"If Chanel is already in the image, the load would add its AST extensions under the new class names, then remove them under the old names, and lose them. I remove them before, without marking the package as modified, else Pharo would ask to merge."
-
-	| package wasModified |
-	package := 'Chanel' asPackageIfAbsent: [ ^ self ].
-	wasModified := package mcWorkingCopy modified.
-	package extensionMethods
-		select: [ :method | method methodClass name beginsWith: 'RB' ]
-		thenDo: [ :method | method removeFromSystem ].
-	package mcWorkingCopy modified: wasModified
 ]
 
 { #category : 'dependencies' }

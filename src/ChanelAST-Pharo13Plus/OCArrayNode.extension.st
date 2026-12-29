@@ -1,11 +1,11 @@
 Extension { #name : 'OCArrayNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCArrayNode >> canBeUselessNode [
 	^ true
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCArrayNode >> canHaveUselessChildren [
 	^ false
 ]
