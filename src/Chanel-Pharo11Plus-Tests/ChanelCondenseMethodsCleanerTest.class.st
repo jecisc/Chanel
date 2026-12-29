@@ -29,3 +29,9 @@ ChanelCondenseMethodsCleanerTest >> testCondenseMethodsWithSpaces [
 	ifFalse: [ 2 ]
 	ifTrue: [ 1 ]'
 ]
+
+{ #category : 'tests' }
+ChanelCondenseMethodsCleanerTest >> testDoesNotRecompileCondensedMethod [
+
+	self denyIsRewritten: 'self toto'
+]
