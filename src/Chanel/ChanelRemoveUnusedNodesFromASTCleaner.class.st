@@ -20,7 +20,7 @@ ChanelRemoveUnusedNodesFromASTCleaner class >> requirements [
 ChanelRemoveUnusedNodesFromASTCleaner >> clean [
 
 	| updatedASTs |
-	updatedASTs := Set new.
+	updatedASTs := IdentitySet new. "Two classes can have the same method, and their ASTs are equal."
 	self configuration localMethods do: [ :method |
 			method ast allChildren
 				select: [ :node | node canBeUselessNode and: [ node allParents allSatisfy: #canHaveUselessChildren ] ]

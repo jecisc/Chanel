@@ -50,6 +50,18 @@ ChanelAbstractCleanerTest >> assert: original isRewrittenAs: expected in: aClass
 ]
 
 { #category : 'helpers' }
+ChanelAbstractCleanerTest >> assert: original isRewrittenInSeveralClassesAs: expected [
+
+	| otherClass |
+	otherClass := self createClassNamed: (self defaultClassName , 'WithSameMethod') asSymbol.
+	otherClass compile: (self methodBodyFor: original).
+
+	self assert: original isRewrittenAs: expected.
+
+	self assert: (otherClass >> self selector) sourceCode equals: (self methodBodyFor: expected)
+]
+
+{ #category : 'helpers' }
 ChanelAbstractCleanerTest >> createClassNamed: aSymbol [
 	^ self createSubclassOf: Object named: aSymbol
 ]
