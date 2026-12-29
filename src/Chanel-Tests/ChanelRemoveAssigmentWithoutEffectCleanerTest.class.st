@@ -14,6 +14,12 @@ ChanelRemoveAssigmentWithoutEffectCleanerTest >> expressionWithNoReplacement [
 test := test foo'
 ]
 
+{ #category : 'accessing' }
+ChanelRemoveAssigmentWithoutEffectCleanerTest >> fakeVariableNames [
+
+	^ #( #test )
+]
+
 { #category : 'helpers' }
 ChanelRemoveAssigmentWithoutEffectCleanerTest >> replacementPair [
 	 ^ 'test := test' -> ''

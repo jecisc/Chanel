@@ -8,6 +8,12 @@ Class {
 	#package : 'Chanel-Tests'
 }
 
+{ #category : 'accessing' }
+ChanelExtractAssignationsFromConditionalsTest >> fakeVariableNames [
+
+	^ #( #test )
+]
+
 { #category : 'running' }
 ChanelExtractAssignationsFromConditionalsTest >> setUp [
 	super setUp.

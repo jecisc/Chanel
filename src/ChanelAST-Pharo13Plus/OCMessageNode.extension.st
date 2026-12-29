@@ -35,7 +35,9 @@ OCMessageNode >> isSuperSendTo: aSelector [
 
 { #category : '*ChanelAST-Pharo13Plus' }
 OCMessageNode class >> superSendTo: aSelector [
-  ^self receiver: OCVariableNode superNode selector: aSelector
+	"Since Pharo 14 #receiver:selector: needs a selector node, which older versions do not have. Parsing the message works on all of them."
+
+	^ OCParser parseExpression: 'super ' , aSelector
 ]
 
 { #category : '*ChanelAST-Pharo13Plus' }

@@ -73,10 +73,12 @@ ChanelAbstractCleanerTest >> createDefaultTrait [
 ChanelAbstractCleanerTest >> createSubclassOf: aClass named: aSymbol [
 
 	^ aClass classInstaller make: [ :builder |
-		  builder
-			  superclass: aClass;
-			  name: aSymbol;
-			  package: package name ]
+			  builder
+				  superclass: aClass;
+				  name: aSymbol;
+				  slots: self fakeVariableNames;
+				  classSlots: self fakeVariableNames;
+				  package: package name ]
 ]
 
 { #category : 'helpers' }
@@ -88,10 +90,12 @@ ChanelAbstractCleanerTest >> createTestCaseNamed: aSymbol [
 ChanelAbstractCleanerTest >> createTraitNamed: aSymbol [
 
 	^ Trait classInstaller make: [ :builder |
-		  builder
-			  beTrait;
-			  name: aSymbol;
-			  package: package name ]
+			  builder
+				  beTrait;
+				  name: aSymbol;
+				  slots: self fakeVariableNames;
+				  classSlots: self fakeVariableNames;
+				  package: package name ]
 ]
 
 { #category : 'accessing' }
@@ -122,6 +126,13 @@ ChanelAbstractCleanerTest >> denyIsRewritten: aString [
 { #category : 'running' }
 ChanelAbstractCleanerTest >> extensionProtocolName [
 	^ '*' , extensionPackage name
+]
+
+{ #category : 'accessing' }
+ChanelAbstractCleanerTest >> fakeVariableNames [
+	"Names of the variables declared in the classes and traits I create, on both sides. Since Pharo 14 a method using an undeclared variable does not compile."
+
+	^ #(  )
 ]
 
 { #category : 'helpers' }

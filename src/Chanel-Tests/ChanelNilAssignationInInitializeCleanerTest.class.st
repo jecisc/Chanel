@@ -8,6 +8,12 @@ Class {
 	#package : 'Chanel-Tests'
 }
 
+{ #category : 'accessing' }
+ChanelNilAssignationInInitializeCleanerTest >> fakeVariableNames [
+
+	^ #( #test #test2 #test3 #test4 #notTest )
+]
+
 { #category : 'running' }
 ChanelNilAssignationInInitializeCleanerTest >> setUp [
 	super setUp.

@@ -14,6 +14,12 @@ ChanelCleanersOrderTest >> assert: original isRewrittenAs: expected using: clean
 	self assert: (class >> self selector) sourceCode equals: (self methodBodyFor: expected)
 ]
 
+{ #category : 'accessing' }
+ChanelCleanersOrderTest >> fakeVariableNames [
+
+	^ #( #test #x )
+]
+
 { #category : 'running' }
 ChanelCleanersOrderTest >> setUp [
 	super setUp.
