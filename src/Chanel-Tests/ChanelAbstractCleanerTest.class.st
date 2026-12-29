@@ -143,12 +143,19 @@ ChanelAbstractCleanerTest >> methodBodyFor: aString [
 
 { #category : 'running' }
 ChanelAbstractCleanerTest >> runCleaner [
-	Chanel perfume: {package} using: {self actualClass}
+
+	self runCleanerOn: { package }
 ]
 
 { #category : 'running' }
 ChanelAbstractCleanerTest >> runCleanerForPharo: anInteger [
 	Chanel perfume: {package} using: {self actualClass} forPharo: anInteger
+]
+
+{ #category : 'running' }
+ChanelAbstractCleanerTest >> runCleanerOn: aCollectionOfPackages [
+
+	Chanel perfume: aCollectionOfPackages using: { self actualClass }
 ]
 
 { #category : 'running' }

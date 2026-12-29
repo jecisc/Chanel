@@ -63,10 +63,24 @@ ChanelMethodRewriterCleanerTest >> replacementPair [
 ]
 
 { #category : 'tests' }
-ChanelMethodRewriterCleanerTest >> testReplacementDoesNotRemoveExtensions [
+ChanelMethodRewriterCleanerTest >> testDoesNotReplaceInExtensionsOfOtherPackages [
+
+	| oldMethod |
 	class compile: (self methodBodyFor: self replacementPair key) classified: self extensionProtocolName.
 
+	oldMethod := class >> self selector.
+
 	self runCleaner.
+
+	self assert: class >> self selector identicalTo: oldMethod
+]
+
+{ #category : 'tests' }
+ChanelMethodRewriterCleanerTest >> testReplacementDoesNotRemoveExtensions [
+
+	class compile: (self methodBodyFor: self replacementPair key) classified: self extensionProtocolName.
+
+	self runCleanerOn: { extensionPackage }.
 
 	self assert: (class >> self selector) sourceCode equals: (self methodBodyFor: self replacementPair value).
 

@@ -77,5 +77,6 @@ ChanelTestEqualityCleaner >> rewriter [
 
 { #category : 'cleaning' }
 ChanelTestEqualityCleaner >> scope [
-	^ self configuration definedTestCases
+
+	^ self configuration localMethodsOfTestCases
 ]
