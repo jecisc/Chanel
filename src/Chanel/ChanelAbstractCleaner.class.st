@@ -8,7 +8,8 @@ Each of my subclasses represents a kind of cleaning to apply on the project to c
 
 I am configured with an instance of Chanel to get the elements to clean.
 
-You can find the full list of cleaners running `ChanelAbstractCleaner cleaners`.
+You can find the full list of cleaners running `ChanelAbstractCleaner cleaners`, and the ones running when the user does not select them with `ChanelAbstractCleaner defaultCleaners`. 
+Override #isEnabledByDefault on the class side to exclude a cleaner from the default ones.
 
 Public API and Key Messages
 --------------------
@@ -44,6 +45,13 @@ ChanelAbstractCleaner class >> configuration: aChanel [
 		yourself
 ]
 
+{ #category : 'instance creation' }
+ChanelAbstractCleaner class >> defaultCleaners [
+	"Return the cleaners to run when the user does not select them."
+
+	^ self cleaners select: #isEnabledByDefault
+]
+
 { #category : 'testing' }
 ChanelAbstractCleaner class >> isAbstract [
 	^ self = ChanelAbstractCleaner
@@ -51,6 +59,13 @@ ChanelAbstractCleaner class >> isAbstract [
 
 { #category : 'testing' }
 ChanelAbstractCleaner class >> isAvailableForPharo: anInteger [
+	^ true
+]
+
+{ #category : 'testing' }
+ChanelAbstractCleaner class >> isEnabledByDefault [
+	"Return false if the cleaner should run only when the user selects it."
+
 	^ true
 ]
 
