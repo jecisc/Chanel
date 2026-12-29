@@ -14,5 +14,8 @@ Class {
 { #category : 'cleaning' }
 ChanelCondenseMethodsCleaner >> clean [
 
-	self configuration localMethods do: [ :cm | cm origin compile: (ReMethodSourceCleaner clean: cm sourceCode) ]
+	self configuration localMethods do: [ :method |
+			| condensedSource |
+			condensedSource := ReMethodSourceCleaner clean: method sourceCode.
+			condensedSource = method sourceCode ifFalse: [ method origin compile: condensedSource ] ]
 ]
