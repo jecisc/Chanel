@@ -1,7 +1,7 @@
-Extension { #name : 'RBVariableNode' }
+Extension { #name : 'OCVariableNode' }
 
 { #category : '*Chanel' }
-RBVariableNode >> canBeUselessNode [
+OCVariableNode >> canBeUselessNode [
 	"This is an ugly hack.
 	Pharo AST has a bug to know if a temporary is a declaration or a usage. See https://github.com/pharo-project/pharo/issues/6277
 
@@ -17,7 +17,7 @@ RBVariableNode >> canBeUselessNode [
 ]
 
 { #category : '*Chanel' }
-RBVariableNode >> declaringScope [
+OCVariableNode >> declaringScope [
 	| ancestor |
 	ancestor := self parent.
 	[ ancestor isNil ] whileFalse: [ (ancestor hasTemporaryNamed: self name) ifTrue: [ ^ ancestor ] ].
@@ -25,7 +25,7 @@ RBVariableNode >> declaringScope [
 ]
 
 { #category : '*Chanel' }
-RBVariableNode >> inlineAssignment [
+OCVariableNode >> inlineAssignment [
 	"Replace the assignment in which I am by its value without the assignation to the temporary."
 
 	self parent isAssignment
@@ -34,7 +34,7 @@ RBVariableNode >> inlineAssignment [
 ]
 
 { #category : '*Chanel' }
-RBVariableNode >> inlineTemporary [
+OCVariableNode >> inlineTemporary [
 	"Can be called only if the temporary is not read. Will remove the temporary declaration and inline the assignments."
 
 	self declaringScope
@@ -43,12 +43,12 @@ RBVariableNode >> inlineTemporary [
 ]
 
 { #category : '*Chanel' }
-RBVariableNode >> isNotReadOnce [
+OCVariableNode >> isNotReadOnce [
 	^ self declaringScope allChildren noneSatisfy: [ :node | (node isTempNamed: self name) and: [ node isRead ] ]
 ]
 
 { #category : '*Chanel' }
-RBVariableNode >> isTempNamed: aSymbol [
+OCVariableNode >> isTempNamed: aSymbol [
 
 	^ self class environment
 		  at: #CopiedLocalVariable

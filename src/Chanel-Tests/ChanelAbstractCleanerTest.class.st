@@ -150,17 +150,17 @@ ChanelAbstractCleanerTest >> setUp [
 	"We only save the formatter if it is not the one used in the tests.
 	The reason is that, while debugging a test, if it fails and is rerun, the set up is runned twice and the formatter used in tests will be saved in `previousFormatter`.
 	With this guard, we avoid this case."
-	RBProgramNode formatterClass = RBSimpleFormatter ifTrue: [ ^ self ].
+	OCProgramNode formatterClass = OCSimpleFormatter ifTrue: [ ^ self ].
 
-	previousFormater := RBProgramNode formatterClass.
-	RBProgramNode formatterClass: RBSimpleFormatter
+	previousFormater := OCProgramNode formatterClass.
+	OCProgramNode formatterClass: OCSimpleFormatter
 ]
 
 { #category : 'running' }
 ChanelAbstractCleanerTest >> tearDown [
 	"I do not use the #package variable because sometime the tear down fail and I want to relaunch one test to clean the system."
 
-	previousFormater ifNotNil: [ :formatter | RBProgramNode formatterClass: formatter ].
+	previousFormater ifNotNil: [ :formatter | OCProgramNode formatterClass: formatter ].
 	('Package-Test-For-Chanel' asPackageIfAbsent: [ nil ]) ifNotNil: #removeFromSystem.
 	('ExtensionPackage-Test-For-Chanel' asPackageIfAbsent: [ nil ]) ifNotNil: #removeFromSystem.
 	super tearDown

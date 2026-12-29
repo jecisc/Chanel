@@ -1,12 +1,12 @@
-Extension { #name : 'RBMethodNode' }
+Extension { #name : 'OCMethodNode' }
 
 { #category : '*Chanel' }
-RBMethodNode >> allTemporaries [
+OCMethodNode >> allTemporaries [
 	^ self allSequenceNodes flatCollect: #temporaries
 ]
 
 { #category : '*Chanel' }
-RBMethodNode >> install [
+OCMethodNode >> install [
 
 	| newCode |
 	('Updating: ' , self compiledMethod printString) record.

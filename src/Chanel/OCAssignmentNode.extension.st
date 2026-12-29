@@ -1,17 +1,17 @@
-Extension { #name : 'RBAssignmentNode' }
+Extension { #name : 'OCAssignmentNode' }
 
 { #category : '*Chanel' }
-RBAssignmentNode >> canHaveUselessChildren [
+OCAssignmentNode >> canHaveUselessChildren [
 	^ false
 ]
 
 { #category : '*Chanel' }
-RBAssignmentNode >> inline [
+OCAssignmentNode >> inline [
 	self replaceWith: self value
 ]
 
 { #category : '*Chanel' }
-RBAssignmentNode >> removeAssignations [
+OCAssignmentNode >> removeAssignations [
 	"In case the assignation is in an assignation, we want to remove the parent aswel."
 
 	self parent isAssignment
