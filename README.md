@@ -31,8 +31,6 @@ To install the project in your Pharo image execute:
     	load
 ```
 
-Pharo 15 needs a version newer than v2.0.0. Until this version is released, replace `v2.x.x` by `master`.
-
 To add it to your baseline:
 
 ```Smalltalk
@@ -120,7 +118,7 @@ Thus, it should be safe to depend on a fixed major version and moving minor vers
 | Version 	| Compatible Pharo versions 		|
 |-------------	|---------------------------	|
 | 1.x.x       	| Pharo 70, 80, 90, 10, 11		|
-| 2.x.x       	| Pharo 90, 10, 11, 12, 13, 14, 15 (after v2.0.0)		|
+| 2.x.x       	| Pharo 90, 10, 11, 12, 13, 14, 15		|
 
 ## Contact
 
