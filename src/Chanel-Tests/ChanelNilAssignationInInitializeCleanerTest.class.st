@@ -21,6 +21,24 @@ ChanelNilAssignationInInitializeCleanerTest >> setUp [
 ]
 
 { #category : 'tests' }
+ChanelNilAssignationInInitializeCleanerTest >> testDoesNotRemoveNilAssigmentOnClassSide [
+
+	| oldMethod |
+	class class compile: 'initialize
+  test := nil'.
+
+	oldMethod := class class >> #initialize.
+
+	self runCleaner.
+
+	self assert: (class class >> #initialize) sourceCode equals: 'initialize
+  test := nil'.
+
+	"We should not have recompiled the method if we do not clean it."
+	self assert: class class >> #initialize identicalTo: oldMethod
+]
+
+{ #category : 'tests' }
 ChanelNilAssignationInInitializeCleanerTest >> testDoesNothingIfNoNilAssigment [
 	| oldMethod |
 	class
@@ -101,19 +119,6 @@ ChanelNilAssignationInInitializeCleanerTest >> testRemoveNilAssigmentInTrait [
 
 	self deny: (class localSelectors includes: #initialize).
 	self assert: (trait localSelectors includes: #initialize)
-]
-
-{ #category : 'tests' }
-ChanelNilAssignationInInitializeCleanerTest >> testRemoveNilAssigmentOnClassSide [
-	class class
-		compile:
-			'initialize
-  test := nil'.
-
-	self runCleaner.
-
-	self assert: (class class >> #initialize) sourceCode equals: 'initialize
-  '
 ]
 
 { #category : 'tests' }
