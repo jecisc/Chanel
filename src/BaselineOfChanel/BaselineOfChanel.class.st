@@ -64,10 +64,7 @@ BaselineOfChanel >> checkChanelIsUpdated [
 	"Up to v2.0.0, the package Chanel extended the AST classes itself. If it still does, the user has cancelled its update.
 	The packages loaded next would then replace these methods and the changes made to them, so stop here."
 
-	('Chanel' asPackage extensionMethods anySatisfy: [ :method |
-		 #( 'RB' 'OC' ) anySatisfy: [ :prefix | method methodClass name beginsWith: prefix ] ]) ifFalse: [ ^ self ].
-
-	self error: 'Chanel was not updated, so the load stops to keep your changes. Save them, then load Chanel again and choose Load.'
+	self stopIfExtendsAST: 'Chanel' asPackage
 ]
 
 { #category : 'dependencies' }
@@ -94,6 +91,15 @@ BaselineOfChanel >> pharoVersionsFrom: aVersion [
 { #category : 'accessing' }
 BaselineOfChanel >> projectClass [
 	^ MetacelloCypressBaselineProject
+]
+
+{ #category : 'actions' }
+BaselineOfChanel >> stopIfExtendsAST: aPackage [
+
+	(aPackage extensionMethods anySatisfy: [ :method |
+		 #( 'RB' 'OC' ) anySatisfy: [ :prefix | method methodClass name beginsWith: prefix ] ]) ifFalse: [ ^ self ].
+
+	self error: 'Chanel was not updated, so the load stops to keep your changes. Save them, then load Chanel again and choose Load.'
 ]
 
 { #category : 'dependencies' }
