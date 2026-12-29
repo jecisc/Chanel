@@ -18,7 +18,7 @@ ChanelEmptyConditionalSimplifierCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelEmptyConditionalSimplifierCleaner >> rewriter [
-	^ OCParseTreeRewriter new
+	^ ChanelAST parseTreeRewriterClass new
 		replace: '`@receiver ifEmpty: [ true ] ifNotEmpty: [ false ]' with: '`@receiver isEmpty';
 		replace: '`@receiver ifEmpty: [ false ] ifNotEmpty: [ true ]' with: '`@receiver isNotEmpty';
 		replace: '`@receiver ifNotEmpty: [ false ] ifEmpty: [ true ]' with: '`@receiver isEmpty';

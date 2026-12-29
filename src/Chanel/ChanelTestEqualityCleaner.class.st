@@ -44,7 +44,7 @@ ChanelTestEqualityCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelTestEqualityCleaner >> rewriter [
-	^ OCParseTreeRewriter new
+	^ ChanelAST parseTreeRewriterClass new
 		replace: '`@receiver assert: `@arg = true' with: '`@receiver assert: `@arg';
 		replace: '`@receiver deny: `@arg = true' with: '`@receiver deny: `@arg';
 		replace: '`@receiver assert: `@arg = false' with: '`@receiver deny: `@arg';

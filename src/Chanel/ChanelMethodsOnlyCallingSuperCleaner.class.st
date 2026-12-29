@@ -19,7 +19,7 @@ ChanelMethodsOnlyCallingSuperCleaner class >> requirements [
 { #category : 'cleaning' }
 ChanelMethodsOnlyCallingSuperCleaner >> clean [
 	| matcher |
-	matcher := OCParseTreeSearcher justSendsSuper.
+	matcher := ChanelAST parseTreeSearcherClass justSendsSuper.
 	self configuration localMethods iterator
 		| #hasPragma rejectIt
 		| [ :method | matcher executeMethod: method ast initialAnswer: false ] selectIt

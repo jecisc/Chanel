@@ -18,7 +18,7 @@ ChanelCutConditionalBranchesCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelCutConditionalBranchesCleaner >> rewriter [
-	^ OCParseTreeRewriter new
+	^ ChanelAST parseTreeRewriterClass new
 		replace: '`@receiver ifNil: [ nil ]' with: '`@receiver';
 		replace: '`@receiver ifNil: [ nil ] ifNotNil: `@arg' with: '`@receiver ifNotNil: `@arg';
 		replace: '`@receiver ifNotNil: `@arg ifNil: [ nil ]' with: '`@receiver ifNotNil: `@arg';

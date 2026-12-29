@@ -1,6 +1,6 @@
 Extension { #name : 'OCProgramNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCProgramNode >> allParents [
 	^ parent
 		ifNil: [ OrderedCollection new ]
@@ -10,34 +10,34 @@ OCProgramNode >> allParents [
 				yourself ]
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCProgramNode >> canBeUselessNode [
 	^ self isImmediateNode
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCProgramNode >> canHaveUselessChildren [
 	"Return false if all the children of this node can be important and should not be remove by Chanel."
 
 	^ true
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCProgramNode >> hasMessages [
 	^ self sendNodes isNotEmpty
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCProgramNode >> isTempNamed: aSymbol [
 	^ false
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCProgramNode >> nilAssignmentNodes [
 	^ self assignmentNodes select: [ :assignment | assignment value value isNil ]
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCProgramNode >> removeFromTree [
 	self parent removeNode: self
 ]

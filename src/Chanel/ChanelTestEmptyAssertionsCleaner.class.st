@@ -25,7 +25,7 @@ ChanelTestEmptyAssertionsCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelTestEmptyAssertionsCleaner >> rewriter [
-	^ OCParseTreeRewriter new
+	^ ChanelAST parseTreeRewriterClass new
 		replace: '`@receiver assert: `@arg isEmpty' with: '`@receiver assertEmpty: `@arg';
 		replace: '`@receiver deny: `@arg isEmpty' with: '`@receiver denyEmpty: `@arg';
 		replace: '`@receiver assert: `@arg isNotEmpty' with: '`@receiver denyEmpty: `@arg';

@@ -35,7 +35,7 @@ ChanelNilConditionalSimplifierCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelNilConditionalSimplifierCleaner >> rewriter [
-	^ OCParseTreeRewriter new
+	^ ChanelAST parseTreeRewriterClass new
 		replace: '`@receiver isNil ifTrue: `@arg' with: '`@receiver ifNil: `@arg';
 		replace: '`@receiver isNil ifFalse: `@arg' with: '`@receiver ifNotNil: `@arg';
 		replace: '`@receiver isNotNil ifTrue: `@arg' with: '`@receiver ifNotNil: `@arg';

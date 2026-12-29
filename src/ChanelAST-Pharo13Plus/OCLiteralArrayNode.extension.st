@@ -1,6 +1,6 @@
 Extension { #name : 'OCLiteralArrayNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo13Plus' }
 OCLiteralArrayNode >> canHaveUselessChildren [
 	^ false
 ]

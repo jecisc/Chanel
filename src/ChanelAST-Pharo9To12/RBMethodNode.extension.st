@@ -1,12 +1,12 @@
-Extension { #name : 'OCMethodNode' }
+Extension { #name : 'RBMethodNode' }
 
-{ #category : '*Chanel' }
-OCMethodNode >> allTemporaries [
+{ #category : '*ChanelAST-Pharo9To12' }
+RBMethodNode >> allTemporaries [
 	^ self allSequenceNodes flatCollect: #temporaries
 ]
 
-{ #category : '*Chanel' }
-OCMethodNode >> install [
+{ #category : '*ChanelAST-Pharo9To12' }
+RBMethodNode >> install [
 
 	| newCode |
 	('Updating: ' , self compiledMethod printString) record.
