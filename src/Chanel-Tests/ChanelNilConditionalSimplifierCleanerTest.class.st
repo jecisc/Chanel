@@ -67,6 +67,25 @@ ChanelNilConditionalSimplifierCleanerTest >> testDoesNotReplaceIfItIntroduceAnIn
 ]
 
 { #category : 'tests' }
+ChanelNilConditionalSimplifierCleanerTest >> testDoesNotReplaceIfValueIsAnArgument [
+
+	self denyIsRewritten: 'self assert: (10 isNil ifTrue: [ false ])'
+]
+
+{ #category : 'tests' }
+ChanelNilConditionalSimplifierCleanerTest >> testDoesNotReplaceIfValueIsReturned [
+
+	self denyIsRewritten: '^ 10 isNil ifTrue: [ false ]'.
+	self denyIsRewritten: '^ 10 isNotNil ifFalse: [ false ]'
+]
+
+{ #category : 'tests' }
+ChanelNilConditionalSimplifierCleanerTest >> testDoesNotReplaceIfValueIsTheResultOfABlock [
+
+	self denyIsRewritten: '#() collect: [ :element | element isNil ifTrue: [ 2 ] ]'
+]
+
+{ #category : 'tests' }
 ChanelNilConditionalSimplifierCleanerTest >> testIsNilIfFalse [
 	self assert: '10 isNil ifFalse: [ false ]' isRewrittenAs: '10 ifNotNil: [ false ]'
 ]
@@ -104,4 +123,23 @@ ChanelNilConditionalSimplifierCleanerTest >> testIsNotNilIfTrue [
 { #category : 'tests' }
 ChanelNilConditionalSimplifierCleanerTest >> testIsNotNilIfTrueIfFalse [
 	self assert: '10 isNotNil ifTrue: [ false ] ifFalse: [ true ]' isRewrittenAs: '10 ifNil: [ true ] ifNotNil: [ false ]'
+]
+
+{ #category : 'tests' }
+ChanelNilConditionalSimplifierCleanerTest >> testReplaceByIfNotNilIfValueIsReturned [
+
+	self assert: '^10 isNil ifFalse: [ false ]' isRewrittenAs: '^10 ifNotNil: [ false ]'.
+	self assert: '^10 isNotNil ifTrue: [ false ]' isRewrittenAs: '^10 ifNotNil: [ false ]'
+]
+
+{ #category : 'tests' }
+ChanelNilConditionalSimplifierCleanerTest >> testReplaceInBranchOfConditional [
+
+	self assert: 'true ifTrue: [ 10 isNil ifTrue: [ false ] ]' isRewrittenAs: 'true ifTrue: [ 10 ifNil: [ false ] ]'
+]
+
+{ #category : 'tests' }
+ChanelNilConditionalSimplifierCleanerTest >> testReplaceTwoBranchesIfValueIsReturned [
+
+	self assert: '^10 isNil ifTrue: [ false ] ifFalse: [ true ]' isRewrittenAs: '^10 ifNil: [ false ] ifNotNil: [ true ]'
 ]

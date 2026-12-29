@@ -67,6 +67,27 @@ ChanelEmptyConditionalSimplifierCleanerTest >> testDoesNotReplaceIfItIntroduceAn
 ]
 
 { #category : 'tests' }
+ChanelEmptyConditionalSimplifierCleanerTest >> testDoesNotReplaceIfValueIsAnArgument [
+
+	self denyIsRewritten: 'self assert: (#() isEmpty ifTrue: [ 2 ])'
+]
+
+{ #category : 'tests' }
+ChanelEmptyConditionalSimplifierCleanerTest >> testDoesNotReplaceIfValueIsReturned [
+
+	self denyIsRewritten: '^ #() isEmpty ifTrue: [ 2 ]'.
+	self denyIsRewritten: '^ #() isEmpty ifFalse: [ 2 ]'.
+	self denyIsRewritten: '^ #() isNotEmpty ifTrue: [ 2 ]'.
+	self denyIsRewritten: '^ #() isNotEmpty ifFalse: [ 2 ]'
+]
+
+{ #category : 'tests' }
+ChanelEmptyConditionalSimplifierCleanerTest >> testDoesNotReplaceIfValueIsTheResultOfABlock [
+
+	self denyIsRewritten: '#() collect: [ :element | element isEmpty ifTrue: [ 2 ] ]'
+]
+
+{ #category : 'tests' }
 ChanelEmptyConditionalSimplifierCleanerTest >> testIfEmptyIfNotEmpty [
 	self assert: '#() ifEmpty: [ true ] ifNotEmpty: [ false ]' isRewrittenAs: '#() isEmpty'
 ]
@@ -164,4 +185,16 @@ ChanelEmptyConditionalSimplifierCleanerTest >> testIsNotEmptyIfTrueIfFalse2 [
 { #category : 'tests' }
 ChanelEmptyConditionalSimplifierCleanerTest >> testIsNotEmptyIfTrueIfFalse3 [
 	self assert: '#() isNotEmpty ifTrue: [ true ] ifFalse: [ false ]' isRewrittenAs: '#() isNotEmpty'
+]
+
+{ #category : 'tests' }
+ChanelEmptyConditionalSimplifierCleanerTest >> testReplaceInBranchOfConditional [
+
+	self assert: 'true ifTrue: [ #() isEmpty ifTrue: [ 2 ] ]' isRewrittenAs: 'true ifTrue: [ #() ifEmpty: [ 2 ] ]'
+]
+
+{ #category : 'tests' }
+ChanelEmptyConditionalSimplifierCleanerTest >> testReplaceTwoBranchesIfValueIsReturned [
+
+	self assert: '^#() isEmpty ifTrue: [ 1 ] ifFalse: [ 2 ]' isRewrittenAs: '^#() ifEmpty: [ 1 ] ifNotEmpty: [ 2 ]'
 ]
