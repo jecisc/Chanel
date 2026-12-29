@@ -8,6 +8,12 @@ Class {
 	#package : 'Chanel-Tests'
 }
 
+{ #category : 'accessing' }
+ChanelRemoveUnusedNodesFromASTCleanerTest >> fakeVariableNames [
+
+	^ #( #test )
+]
+
 { #category : 'running' }
 ChanelRemoveUnusedNodesFromASTCleanerTest >> setUp [
 	super setUp.

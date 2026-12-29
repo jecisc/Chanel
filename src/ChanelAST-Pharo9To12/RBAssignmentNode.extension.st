@@ -1,16 +1,16 @@
 Extension { #name : 'RBAssignmentNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBAssignmentNode >> canHaveUselessChildren [
 	^ false
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBAssignmentNode >> inline [
 	self replaceWith: self value
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBAssignmentNode >> removeAssignations [
 	"In case the assignation is in an assignation, we want to remove the parent aswel."
 

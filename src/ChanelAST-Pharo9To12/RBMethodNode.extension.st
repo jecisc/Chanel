@@ -1,11 +1,11 @@
 Extension { #name : 'RBMethodNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBMethodNode >> allTemporaries [
 	^ self allSequenceNodes flatCollect: #temporaries
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBMethodNode >> install [
 
 	| newCode |

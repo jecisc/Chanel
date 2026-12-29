@@ -1,6 +1,6 @@
 Extension { #name : 'RBProgramNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBProgramNode >> allParents [
 	^ parent
 		ifNil: [ OrderedCollection new ]
@@ -10,34 +10,34 @@ RBProgramNode >> allParents [
 				yourself ]
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBProgramNode >> canBeUselessNode [
 	^ self isImmediateNode
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBProgramNode >> canHaveUselessChildren [
 	"Return false if all the children of this node can be important and should not be remove by Chanel."
 
 	^ true
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBProgramNode >> hasMessages [
 	^ self sendNodes isNotEmpty
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBProgramNode >> isTempNamed: aSymbol [
 	^ false
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBProgramNode >> nilAssignmentNodes [
 	^ self assignmentNodes select: [ :assignment | assignment value value isNil ]
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBProgramNode >> removeFromTree [
 	self parent removeNode: self
 ]

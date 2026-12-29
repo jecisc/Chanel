@@ -18,7 +18,7 @@ ChanelNilEqualitySimplifierCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelNilEqualitySimplifierCleaner >> rewriter [
-	^ RBParseTreeRewriter new
+	^ ChanelAST parseTreeRewriterClass new
 		replace: '`@object = nil' with: '`@object isNil';
 		replace: '`@object == nil' with: '`@object isNil';
 		replace: '`@object ~= nil' with: '`@object isNotNil';

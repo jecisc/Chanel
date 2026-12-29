@@ -18,7 +18,7 @@ ChanelRemoveAssigmentWithoutEffectCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelRemoveAssigmentWithoutEffectCleaner >> rewriter [
-	^ RBParseTreeRewriter new
+	^ ChanelAST parseTreeRewriterClass new
 		replace: '`var := `var' with: '';
 		yourself
 ]

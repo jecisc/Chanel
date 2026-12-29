@@ -33,7 +33,7 @@ ChanelEnsureSuperIsCalledCleaner >> ensureSuperInitializeForMethods: methods [
 		| #hasMessages selectIt
 		| [ :method | method sendNodes noneSatisfy: [ :node | node isSuperSendTo: #initialize ] ] selectIt
 
-		| [ :method | method ast body addNodeFirst: (RBMessageNode superSendTo: #initialize) ] doIt
+		| [ :method | method ast body addNodeFirst: (ChanelAST messageNodeClass superSendTo: #initialize) ] doIt
 		> #installAST doIt
 ]
 
@@ -46,7 +46,7 @@ ChanelEnsureSuperIsCalledCleaner >> ensureSuperSetUpForMethods: methods [
 		| [ :method | method sendNodes first isSuperSendTo: #setUp ] rejectIt
 
 		| [ :method | method ast sendNodes select: [ :each | each isSuperSendTo: #setUp ] thenDo: #removeFromTree ] doIt
-		| [ :method | method ast body addNodeFirst: (RBMessageNode superSendTo: #setUp) ] doIt
+		| [ :method | method ast body addNodeFirst: (ChanelAST messageNodeClass superSendTo: #setUp) ] doIt
 		> #installAST doIt
 ]
 
@@ -59,6 +59,6 @@ ChanelEnsureSuperIsCalledCleaner >> ensureSuperTearDownForMethods: methods [
 		| [ :method | method sendNodes last isSuperSendTo: #tearDown ] rejectIt
 
 		| [ :method | method ast sendNodes select: [ :each | each isSuperSendTo: #tearDown ] thenDo: #removeFromTree ] doIt
-		| [ :method | method ast body addNodeLast: (RBMessageNode superSendTo: #tearDown) ] doIt
+		| [ :method | method ast body addNodeLast: (ChanelAST messageNodeClass superSendTo: #tearDown) ] doIt
 		>	#installAST doIt
 ]

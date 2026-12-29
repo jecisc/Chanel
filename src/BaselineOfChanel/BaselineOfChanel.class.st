@@ -41,7 +41,19 @@ BaselineOfChanel >> baseline: spec [
 
 	spec for: #( #'pharo9.x' #'pharo10.x' #'pharo11.x' ) do: [
 		self pharoBackwardCompatibility: spec.
-		spec package: 'Chanel' with: [ spec requires: #( 'PharoBackwardCompatibility')] ]
+		spec package: 'Chanel' with: [ spec requires: #( 'PharoBackwardCompatibility')] ].
+
+	"The prefix of the AST classes is RB up to Pharo 12 and OC since Pharo 13, so a package for each prefix extends them.
+	If the name of these packages began with `Chanel-`, Pharo 9 to 11 would mark Chanel as modified when they load them."
+	spec for: #( #'pharo9.x' #'pharo10.x' #'pharo11.x' #'pharo12.x' ) do: [
+		spec
+			package: 'ChanelAST-Pharo9To12';
+			package: 'Chanel' with: [ spec requires: #( 'ChanelAST-Pharo9To12' ) ] ].
+
+	spec for: (self pharoVersionsFrom: 13) do: [
+		spec
+			package: 'ChanelAST-Pharo13Plus';
+			package: 'Chanel' with: [ spec requires: #( 'ChanelAST-Pharo13Plus' ) ] ]
 ]
 
 { #category : 'dependencies' }

@@ -24,14 +24,14 @@ ChanelTestCaseNameCleanerTest >> testRenameTestCaseEndingWithTests [
 ChanelTestCaseNameCleanerTest >> testRenameTestCaseEndingWithTestsUpdateReferences [
 	"/!\ /!\ We use #asSymbol instead of writing symbols because the renaming will update the references in the image, thus, it will rename the symbols in the test. /!\ /!\ "
 
+	SystemVersion current major = 14 ifTrue: [ ^ self skip: 'Pharo 14 fails to rename a class that references itself: https://github.com/pharo-project/pharo/issues/20238' ].
+
 	self createTestCaseNamed: 'ChanelMockTests' asSymbol.
 
 	(self class environment at: 'ChanelMockTests' asSymbol)
-		compile:
-			'test1
+		compile: 'test1
 	^ ChanelMockTests';
-		compile:
-			'test2
+		compile: 'test2
 	^ #ChanelMockTests'.
 
 	self runCleaner.
@@ -39,16 +39,10 @@ ChanelTestCaseNameCleanerTest >> testRenameTestCaseEndingWithTestsUpdateReferenc
 	self class environment
 		at: 'ChanelMockTest' asSymbol
 		ifPresent: [ :c |
-			self
-				assert: (c >> #test1) sourceCode
-				equals:
-					'test1
+				self assert: (c >> #test1) sourceCode equals: 'test1
 	^ ChanelMockTest'.
 
-			self
-				assert: (c >> #test2) sourceCode
-				equals:
-					'test2
+				self assert: (c >> #test2) sourceCode equals: 'test2
 	^ #ChanelMockTest' ]
 		ifAbsent: [ self fail ]
 ]

@@ -1,6 +1,6 @@
 Extension { #name : 'RBPragmaNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBPragmaNode >> canHaveUselessChildren [
 	^ false
 ]

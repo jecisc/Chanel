@@ -1,11 +1,11 @@
 Extension { #name : 'RBArrayNode' }
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBArrayNode >> canBeUselessNode [
 	^ true
 ]
 
-{ #category : '*Chanel' }
+{ #category : '*ChanelAST-Pharo9To12' }
 RBArrayNode >> canHaveUselessChildren [
 	^ false
 ]

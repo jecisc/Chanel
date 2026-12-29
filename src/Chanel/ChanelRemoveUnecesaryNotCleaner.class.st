@@ -18,7 +18,7 @@ ChanelRemoveUnecesaryNotCleaner class >> requirements [
 
 { #category : 'cleaning' }
 ChanelRemoveUnecesaryNotCleaner >> rewriter [
-	^ RBParseTreeRewriter new
+	^ ChanelAST parseTreeRewriterClass new
 		replace: 'true not' with: 'false';
 		replace: 'false not' with: 'true';
 		replace: '`@receiver not not' with: '`@receiver';
