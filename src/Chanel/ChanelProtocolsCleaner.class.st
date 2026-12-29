@@ -6,9 +6,9 @@ I am a cleaner doing multiple cleanings in protocols.
 
 **I'll ensure that some methods are in the right protocol.**
 
-For example #initialize should be in #initialization.
+For example #initialize should be in #initialization on the instance side, and in #'class initialization' on the class side.
 
-Find more in `self methodsInSpecificProtocolMap` and `self testMethodsInSpecificProtocolMap`.
+Find more in `self methodsInSpecificProtocolMap`, `self classSideMethodsInSpecificProtocolMap` and `self testMethodsInSpecificProtocolMap`.
 
 **I'll update some protocols to follow convensions.**
 
@@ -20,6 +20,7 @@ Class {
 	#name : 'ChanelProtocolsCleaner',
 	#superclass : 'ChanelAbstractCleaner',
 	#classVars : [
+		'ClassSideMethodsInSpecificProtocolMap',
 		'MethodsInSpecificProtocolMaps',
 		'ProtocolsToCleanMap',
 		'TestMethodsInSpecificProtocolMaps'
@@ -27,6 +28,15 @@ Class {
 	#category : 'Chanel',
 	#package : 'Chanel'
 }
+
+{ #category : 'accessing' }
+ChanelProtocolsCleaner class >> classSideMethodsInSpecificProtocolMap [
+
+	^ ClassSideMethodsInSpecificProtocolMap ifNil: [
+			  ClassSideMethodsInSpecificProtocolMap := self methodsInSpecificProtocolMap copy
+				                                           at: #initialize put: #'class initialization';
+				                                           yourself ]
+]
 
 { #category : 'accessing' }
 ChanelProtocolsCleaner class >> methodsInSpecificProtocolMap [
@@ -68,8 +78,15 @@ ChanelProtocolsCleaner class >> testMethodsInSpecificProtocolMap [
 				yourself ]
 ]
 
+{ #category : 'accessing' }
+ChanelProtocolsCleaner >> classSideMethodsInSpecificProtocolMap [
+
+	^ self class classSideMethodsInSpecificProtocolMap
+]
+
 { #category : 'cleaning' }
 ChanelProtocolsCleaner >> clean [
+
 	| methods |
 	methods := self configuration localMethodsWithoutExtensions.
 
@@ -77,7 +94,7 @@ ChanelProtocolsCleaner >> clean [
 
 	self ensureTestMethodsAreInRightProtocol: methods.
 
-	methods do: [ :method | self methodsInSpecificProtocolMap at: method selector ifPresent: [ :protocol | method ensureProtocol: protocol ] ].
+	methods do: [ :method | (self specificProtocolMapFor: method) at: method selector ifPresent: [ :protocol | method ensureProtocol: protocol ] ].
 
 	methods
 		select: [ :method | method methodClass isTestCase ]
@@ -109,6 +126,14 @@ ChanelProtocolsCleaner >> methodsInSpecificProtocolMap [
 { #category : 'accessing' }
 ChanelProtocolsCleaner >> protocolsToCleanMap [
 	^ self class protocolsToCleanMap
+]
+
+{ #category : 'accessing' }
+ChanelProtocolsCleaner >> specificProtocolMapFor: aMethod [
+
+	^ aMethod isInstanceSide
+		  ifTrue: [ self methodsInSpecificProtocolMap ]
+		  ifFalse: [ self classSideMethodsInSpecificProtocolMap ]
 ]
 
 { #category : 'accessing' }

@@ -67,11 +67,32 @@ ChanelProtocolsCleanerTest >> testMethodInSpecificProtocolNotUpdateIfNotInTheLis
 
 { #category : 'tests' }
 ChanelProtocolsCleanerTest >> testMethodInSpecificProtocolOnClassSide [
+
 	class class compile: 'initialize' classified: 'random'.
 
 	self runCleaner.
 
-	self assert: (class class>> #initialize) protocolName equals: 'initialization'
+	self assert: (class class >> #initialize) protocolName equals: 'class initialization'
+]
+
+{ #category : 'tests' }
+ChanelProtocolsCleanerTest >> testMethodInSpecificProtocolOnClassSideIfAlreadyRight [
+
+	class class compile: 'initialize' classified: 'class initialization'.
+
+	self runCleaner.
+
+	self assert: (class class >> #initialize) protocolName equals: 'class initialization'
+]
+
+{ #category : 'tests' }
+ChanelProtocolsCleanerTest >> testMethodInSpecificProtocolSharedByBothSides [
+
+	class class compile: 'isAbstract' classified: 'random'.
+
+	self runCleaner.
+
+	self assert: (class class >> #isAbstract) protocolName equals: 'testing'
 ]
 
 { #category : 'tests' }
