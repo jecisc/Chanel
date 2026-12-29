@@ -1,23 +1,23 @@
-Extension { #name : 'RBBlockNode' }
+Extension { #name : 'OCBlockNode' }
 
 { #category : '*Chanel' }
-RBBlockNode >> inlineLastStatement [
+OCBlockNode >> inlineLastStatement [
 	self statements last inline
 ]
 
 { #category : '*Chanel' }
-RBBlockNode >> lastAssignmentVariable [
+OCBlockNode >> lastAssignmentVariable [
 	"We know that the last statement is an assignment. We want to return its value."
 
 	^ self statements last variable
 ]
 
 { #category : '*Chanel' }
-RBBlockNode >> lastStatementIsAssignment [
+OCBlockNode >> lastStatementIsAssignment [
 	^ self statements ifEmpty: [ false ] ifNotEmpty: [ :s | s last isAssignment ]
 ]
 
 { #category : '*Chanel' }
-RBBlockNode >> lastStatementIsReturn [
+OCBlockNode >> lastStatementIsReturn [
 	^ self statements ifEmpty: [ false ] ifNotEmpty: [ :s | s last isReturn ]
 ]

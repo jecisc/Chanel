@@ -1,7 +1,7 @@
-Extension { #name : 'RBProgramNode' }
+Extension { #name : 'OCProgramNode' }
 
 { #category : '*Chanel' }
-RBProgramNode >> allParents [
+OCProgramNode >> allParents [
 	^ parent
 		ifNil: [ OrderedCollection new ]
 		ifNotNil: [
@@ -11,33 +11,33 @@ RBProgramNode >> allParents [
 ]
 
 { #category : '*Chanel' }
-RBProgramNode >> canBeUselessNode [
+OCProgramNode >> canBeUselessNode [
 	^ self isImmediateNode
 ]
 
 { #category : '*Chanel' }
-RBProgramNode >> canHaveUselessChildren [
+OCProgramNode >> canHaveUselessChildren [
 	"Return false if all the children of this node can be important and should not be remove by Chanel."
 
 	^ true
 ]
 
 { #category : '*Chanel' }
-RBProgramNode >> hasMessages [
+OCProgramNode >> hasMessages [
 	^ self sendNodes isNotEmpty
 ]
 
 { #category : '*Chanel' }
-RBProgramNode >> isTempNamed: aSymbol [
+OCProgramNode >> isTempNamed: aSymbol [
 	^ false
 ]
 
 { #category : '*Chanel' }
-RBProgramNode >> nilAssignmentNodes [
+OCProgramNode >> nilAssignmentNodes [
 	^ self assignmentNodes select: [ :assignment | assignment value value isNil ]
 ]
 
 { #category : '*Chanel' }
-RBProgramNode >> removeFromTree [
+OCProgramNode >> removeFromTree [
 	self parent removeNode: self
 ]
