@@ -63,7 +63,9 @@ BaselineOfChanel >> pharoBackwardCompatibility: spec [
 
 { #category : 'baselines' }
 BaselineOfChanel >> pharoVersionsFrom: aVersion [
-	^ (aVersion to: SystemVersion current major) collect: [ :v | ('pharo' , v asString , '.x') asSymbol ]
+
+	self flag: #pharo10. "BaselineOf implements this method since Pharo 11. Remove it when Chanel does not support Pharo 10 anymore."
+	^ (aVersion to: SystemVersion current major) collect: [ :version | ('pharo' , version asString , '.x') asSymbol ]
 ]
 
 { #category : 'accessing' }
