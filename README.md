@@ -42,29 +42,6 @@ To add it to your baseline:
 
 Note that you can replace the #v3.x.x by another branch such as #master or a tag such as #v3.0.0, #v3.? or #v3.0.?.
 
-### Update
-
-To update a version that is already in your image:
-
-1. Save your own changes to Chanel.
-2. Select the repository of Chanel in Iceberg. If it is on a branch, pull. If it is on a tag, fetch.
-3. Execute this script:
-
-```Smalltalk
-    2 timesRepeat: [
-    	Metacello new
-    		githubUser: 'jecisc' project: 'Chanel' commitish: 'master' path: 'src';
-    		baseline: 'Chanel';
-    		get;
-    		load ]
-```
-
-The first load brings the new code, and the second one the packages that were added to Chanel. If Pharo asks what to do with unsaved changes, choose `Load`.
-
-You can replace `master` by the tag of a release, but not by `v3.x.x`: Iceberg does not move a tag that it already has.
-
-If the cleaners fail after another way to update, such as a pull alone, the same steps repair them.
-
 ## Quick start
 
 It is possible to clean a collection of packages using the #perfume: method.
