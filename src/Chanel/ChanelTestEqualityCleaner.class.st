@@ -33,8 +33,9 @@ x deny: y equals: false 			==> x assert: y
 Class {
 	#name : 'ChanelTestEqualityCleaner',
 	#superclass : 'ChanelMethodRewriterCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

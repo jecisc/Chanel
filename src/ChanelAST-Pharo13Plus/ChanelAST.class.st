@@ -4,8 +4,9 @@ I give the classes of the AST that Chanel uses. Their prefix is RB up to Pharo 1
 Class {
 	#name : 'ChanelAST',
 	#superclass : 'Object',
-	#category : 'ChanelAST-Pharo13Plus',
-	#package : 'ChanelAST-Pharo13Plus'
+	#category : 'ChanelAST-Pharo13Plus-Core',
+	#package : 'ChanelAST-Pharo13Plus',
+	#tag : 'Core'
 }
 
 { #category : 'accessing' }

@@ -25,8 +25,9 @@ Class {
 		'ProtocolsToCleanMap',
 		'TestMethodsInSpecificProtocolMaps'
 	],
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

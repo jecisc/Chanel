@@ -9,8 +9,9 @@ I replace a conditional with only one branch by #ifEmpty: or #ifNotEmpty: if nob
 Class {
 	#name : 'ChanelEmptyConditionalSimplifierCleaner',
 	#superclass : 'ChanelMethodRewriterCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'reporting' }

@@ -7,8 +7,9 @@ I am an abstract cleaner for cleanings using Pharo's parse tree rewriter to upda
 Class {
 	#name : 'ChanelMethodRewriterCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'testing' }

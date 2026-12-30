@@ -7,8 +7,9 @@ I am a cleaner removing unecessary assigments.
 Class {
 	#name : 'ChanelRemoveAssigmentWithoutEffectCleaner',
 	#superclass : 'ChanelMethodRewriterCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

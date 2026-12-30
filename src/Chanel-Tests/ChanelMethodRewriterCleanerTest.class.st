@@ -4,8 +4,9 @@ A ChanelMethodRewriterCleanerTest is a test class for testing the behavior of Ch
 Class {
 	#name : 'ChanelMethodRewriterCleanerTest',
 	#superclass : 'ChanelAbstractCleanerTest',
-	#category : 'Chanel-Tests',
-	#package : 'Chanel-Tests'
+	#category : 'Chanel-Tests-Cleaners',
+	#package : 'Chanel-Tests',
+	#tag : 'Cleaners'
 }
 
 { #category : 'testing' }

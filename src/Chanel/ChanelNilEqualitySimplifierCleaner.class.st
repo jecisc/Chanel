@@ -7,8 +7,9 @@ I am a cleaner replacing equality to nil by calls to #isNil or #isNotNil.
 Class {
 	#name : 'ChanelNilEqualitySimplifierCleaner',
 	#superclass : 'ChanelMethodRewriterCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

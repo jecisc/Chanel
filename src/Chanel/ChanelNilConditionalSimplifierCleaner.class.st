@@ -26,8 +26,9 @@ I introduce #ifNil: with only one branch if nobody uses the value of the conditi
 Class {
 	#name : 'ChanelNilConditionalSimplifierCleaner',
 	#superclass : 'ChanelMethodRewriterCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

@@ -4,8 +4,9 @@ A ChanelRemoveUnusedNodesFromASTCleanerTest is a test class for testing the beha
 Class {
 	#name : 'ChanelRemoveUnusedNodesFromASTCleanerTest',
 	#superclass : 'ChanelAbstractCleanerTest',
-	#category : 'Chanel-Tests',
-	#package : 'Chanel-Tests'
+	#category : 'Chanel-Tests-Cleaners',
+	#package : 'Chanel-Tests',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

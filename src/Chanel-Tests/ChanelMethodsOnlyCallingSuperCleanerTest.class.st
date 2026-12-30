@@ -4,8 +4,9 @@ A ChanelMethodsOnlyCallingSuperCleanerTest is a test class for testing the behav
 Class {
 	#name : 'ChanelMethodsOnlyCallingSuperCleanerTest',
 	#superclass : 'ChanelAbstractCleanerTest',
-	#category : 'Chanel-Tests',
-	#package : 'Chanel-Tests'
+	#category : 'Chanel-Tests-Cleaners',
+	#package : 'Chanel-Tests',
+	#tag : 'Cleaners'
 }
 
 { #category : 'running' }

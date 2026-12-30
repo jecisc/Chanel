@@ -9,8 +9,9 @@ I keep the methods sending a message to super, because the behavior changes if t
 Class {
 	#name : 'ChanelRemoveMethodsWithEquivalentInSuperClassCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

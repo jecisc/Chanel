@@ -11,8 +11,9 @@ I am a cleaner checking that we do not miss some super calls:
 Class {
 	#name : 'ChanelEnsureSuperIsCalledCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

@@ -7,8 +7,9 @@ I am a cleaner that will remove some useless conditional branches.
 Class {
 	#name : 'ChanelCutConditionalBranchesCleaner',
 	#superclass : 'ChanelMethodRewriterCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

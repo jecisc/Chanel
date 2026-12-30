@@ -7,8 +7,9 @@ I am a cleaner simplifying statements using the #not method when possible to mak
 Class {
 	#name : 'ChanelRemoveUnecesaryNotCleaner',
 	#superclass : 'ChanelMethodRewriterCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

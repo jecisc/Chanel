@@ -7,8 +7,9 @@ I am a cleaner that tries to categorize via the method categorizer of the system
 Class {
 	#name : 'ChanelClassifyUnclassifiedMethodsCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'reporting' }
