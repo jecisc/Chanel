@@ -9,8 +9,9 @@ The reason is that it gives better logs in case of failure.
 Class {
 	#name : 'ChanelTestEmptyAssertionsCleaner',
 	#superclass : 'ChanelMethodRewriterCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

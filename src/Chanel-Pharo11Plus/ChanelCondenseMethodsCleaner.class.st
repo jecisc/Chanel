@@ -9,8 +9,9 @@ I run only if the user selects me, because I change methods for their layout onl
 Class {
 	#name : 'ChanelCondenseMethodsCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel-Pharo11Plus',
-	#package : 'Chanel-Pharo11Plus'
+	#category : 'Chanel-Pharo11Plus-Cleaners',
+	#package : 'Chanel-Pharo11Plus',
+	#tag : 'Cleaners'
 }
 
 { #category : 'testing' }

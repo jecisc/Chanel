@@ -1,8 +1,9 @@
 Class {
 	#name : 'ChanelCondenseMethodsCleanerTest',
 	#superclass : 'ChanelAbstractCleanerTest',
-	#category : 'Chanel-Pharo11Plus-Tests',
-	#package : 'Chanel-Pharo11Plus-Tests'
+	#category : 'Chanel-Pharo11Plus-Tests-Cleaners',
+	#package : 'Chanel-Pharo11Plus-Tests',
+	#tag : 'Cleaners'
 }
 
 { #category : 'running' }

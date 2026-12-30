@@ -7,8 +7,9 @@ Class {
 	#instVars : [
 		'superClass'
 	],
-	#category : 'Chanel-Tests',
-	#package : 'Chanel-Tests'
+	#category : 'Chanel-Tests-Cleaners',
+	#package : 'Chanel-Tests',
+	#tag : 'Cleaners'
 }
 
 { #category : 'running' }

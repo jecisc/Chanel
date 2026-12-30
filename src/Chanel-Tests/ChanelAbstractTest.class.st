@@ -1,8 +1,9 @@
 Class {
 	#name : 'ChanelAbstractTest',
 	#superclass : 'TestCase',
-	#category : 'Chanel-Tests',
-	#package : 'Chanel-Tests'
+	#category : 'Chanel-Tests-Core',
+	#package : 'Chanel-Tests',
+	#tag : 'Core'
 }
 
 { #category : 'testing' }

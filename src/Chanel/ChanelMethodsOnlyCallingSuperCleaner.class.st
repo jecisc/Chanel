@@ -7,8 +7,9 @@ I remove each methods only doing a super call. Does not remove methods with prag
 Class {
 	#name : 'ChanelMethodsOnlyCallingSuperCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

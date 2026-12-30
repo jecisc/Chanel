@@ -4,8 +4,9 @@ A ChanelRemoveUnecesaryNotCleanerTest is a test class for testing the behavior o
 Class {
 	#name : 'ChanelRemoveUnecesaryNotCleanerTest',
 	#superclass : 'ChanelMethodRewriterCleanerTest',
-	#category : 'Chanel-Tests',
-	#package : 'Chanel-Tests'
+	#category : 'Chanel-Tests-Cleaners',
+	#package : 'Chanel-Tests',
+	#tag : 'Cleaners'
 }
 
 { #category : 'helpers' }

@@ -70,7 +70,7 @@ ChanelCleanerReport >> contentsOn: aStream [
 			aStream lf ]
 ]
 
-{ #category : 'accessing' }
+{ #category : 'testing' }
 ChanelCleanerReport >> hasChanges [
 
 	^ self numberOfChanges > 0

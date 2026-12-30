@@ -7,8 +7,9 @@ I remove all temporaries that are defined but not read.
 Class {
 	#name : 'ChanelUnreadTemporaryCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

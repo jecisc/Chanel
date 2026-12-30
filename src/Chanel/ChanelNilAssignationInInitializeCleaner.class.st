@@ -8,8 +8,9 @@ Be careful, in some cases, they are.
 Class {
 	#name : 'ChanelNilAssignationInInitializeCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

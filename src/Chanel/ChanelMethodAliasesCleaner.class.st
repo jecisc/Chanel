@@ -11,8 +11,9 @@ I'll also replace `ifNotNilDo:` because it is not an iteration and the name is 
 Class {
 	#name : 'ChanelMethodAliasesCleaner',
 	#superclass : 'ChanelMethodRewriterCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

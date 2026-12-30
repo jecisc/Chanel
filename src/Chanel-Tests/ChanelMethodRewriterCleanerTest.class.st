@@ -4,8 +4,9 @@ A ChanelMethodRewriterCleanerTest is a test class for testing the behavior of Ch
 Class {
 	#name : 'ChanelMethodRewriterCleanerTest',
 	#superclass : 'ChanelAbstractCleanerTest',
-	#category : 'Chanel-Tests',
-	#package : 'Chanel-Tests'
+	#category : 'Chanel-Tests-Cleaners',
+	#package : 'Chanel-Tests',
+	#tag : 'Cleaners'
 }
 
 { #category : 'testing' }
@@ -13,7 +14,7 @@ ChanelMethodRewriterCleanerTest class >> isAbstract [
 	^ self = ChanelMethodRewriterCleanerTest
 ]
 
-{ #category : 'tests' }
+{ #category : 'helpers' }
 ChanelMethodRewriterCleanerTest >> assertReplacementWasDoneIn: trait [
 	self assert: (trait >> self selector) sourceCode equals: (self methodBodyFor: self replacementPair value).
 
@@ -35,7 +36,7 @@ ChanelMethodRewriterCleanerTest >> deny: original isRewrittenForPharo: anInteger
 	self assert: class >> self selector identicalTo: oldMethod
 ]
 
-{ #category : 'tests' }
+{ #category : 'helpers' }
 ChanelMethodRewriterCleanerTest >> denyReplacementWasDoneIn: trait [
 	self assert: (trait >> self selector) sourceCode equals: (self methodBodyFor: self replacementPair key).
 

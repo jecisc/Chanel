@@ -44,8 +44,9 @@ Class {
 	#classVars : [
 		'Logger'
 	],
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Core',
+	#package : 'Chanel',
+	#tag : 'Core'
 }
 
 { #category : 'accessing' }

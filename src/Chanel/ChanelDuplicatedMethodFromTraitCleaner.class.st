@@ -7,8 +7,9 @@ If methods present on traits are duplicated on classes, I remove the duplicated 
 Class {
 	#name : 'ChanelDuplicatedMethodFromTraitCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

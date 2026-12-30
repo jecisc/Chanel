@@ -7,8 +7,9 @@ I am a cleaner renaming each test case ending with ""Tests"" to end with ""Test"
 Class {
 	#name : 'ChanelTestCaseNameCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'reporting' }

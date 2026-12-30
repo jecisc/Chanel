@@ -7,8 +7,9 @@ I am a cleaner trying to extract assignations from conditions.
 Class {
 	#name : 'ChanelExtractAssignationsFromConditionals',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }

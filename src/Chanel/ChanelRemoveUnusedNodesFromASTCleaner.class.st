@@ -7,8 +7,9 @@ I am a cleaner removing some useless nodes from methods asts.
 Class {
 	#name : 'ChanelRemoveUnusedNodesFromASTCleaner',
 	#superclass : 'ChanelAbstractCleaner',
-	#category : 'Chanel',
-	#package : 'Chanel'
+	#category : 'Chanel-Cleaners',
+	#package : 'Chanel',
+	#tag : 'Cleaners'
 }
 
 { #category : 'accessing' }
