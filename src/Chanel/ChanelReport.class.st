@@ -75,7 +75,7 @@ ChanelReport >> contents [
 	"Return the text to read after the cleaning: the changes of each cleaner, the ones to check, and what the cleaners cannot decide."
 
 	^ String streamContents: [ :stream |
-			  (cleanerReports allSatisfy: [ :cleanerReport | cleanerReport changes isEmpty ]) ifTrue: [
+			  (cleanerReports anySatisfy: #hasChanges) ifFalse: [
 					  stream << 'Nothing to change'.
 					  stream lf ].
 			  cleanerReports do: [ :cleanerReport | cleanerReport contentsOn: stream ].
@@ -173,6 +173,12 @@ ChanelReport >> minimalPharoVersion: anInteger [
 ]
 
 { #category : 'accessing' }
+ChanelReport >> nameOfVariable: aVariable [
+
+	^ aVariable definingClass name , '.' , aVariable name
+]
+
+{ #category : 'accessing' }
 ChanelReport >> namesOfCleanersToCheckFor: aMethodChange [
 
 	^ (cleanerReports select: [ :cleanerReport | cleanerReport changesToCheck anySatisfy: [ :change | change name = aMethodChange name ] ]) collect: [ :cleanerReport | cleanerReport cleaner name ]
@@ -227,9 +233,10 @@ ChanelReport >> run [
 { #category : 'running' }
 ChanelReport >> runCleaner: aCleanerClass [
 
-	| oldStates oldClassNames changes |
+	| oldStates oldClassNames oldVariableNames changes |
 	oldStates := currentStates.
 	oldClassNames := self classNames.
+	oldVariableNames := self variableNamesByClass.
 	Chanel perfume: packages using: { aCleanerClass } forPharo: minimalPharoVersion.
 	currentStates := self methodStates.
 	changes := self changesFrom: oldStates to: currentStates.
@@ -238,7 +245,35 @@ ChanelReport >> runCleaner: aCleanerClass [
 		  cleaner: aCleanerClass;
 		  changes: changes;
 		  removedClassNames: (oldClassNames difference: self classNames);
+		  removedVariableNames: (self variableNamesRemovedFrom: oldVariableNames);
 		  yourself
+]
+
+{ #category : 'accessing' }
+ChanelReport >> variableNamesByClass [
+	"The variables of a trait are not included, because the classes using the trait have them too."
+
+	| names |
+	names := Dictionary new.
+	packages do: [ :package |
+			package definedClasses
+				reject: #isTrait
+				thenDo: [ :class |
+						| slots |
+						slots := {
+							         class.
+							         class class } flatCollect: [ :side | side slots select: [ :slot | slot definingClass == side ] ].
+						names at: class name put: (slots , class classVariables collect: [ :variable | self nameOfVariable: variable ]) ] ].
+	^ names
+]
+
+{ #category : 'accessing' }
+ChanelReport >> variableNamesRemovedFrom: oldNamesByClass [
+	"The variables of a renamed class are not removed."
+
+	| newNamesByClass |
+	newNamesByClass := self variableNamesByClass.
+	^ ((newNamesByClass keys intersection: oldNamesByClass keys) flatCollect: [ :className | (oldNamesByClass at: className) difference: (newNamesByClass at: className) ]) asArray sorted
 ]
 
 { #category : 'running' }
