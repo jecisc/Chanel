@@ -21,6 +21,7 @@ This page will list the cleanings produced by Chanel and explain the possible ca
     + [Remove nil assignments in initialization](#remove-nil-assignments-in-initialization)
     + [Remove methods only calling super](#remove-methods-only-calling-super)
     + [Remove unread temporaries](#remove-unread-temporaries)
+    + [Remove unused variables](#remove-unused-variables)
     + [Remove duplicated methods from traits](#remove-duplicated-methods-from-traits)
     + [Remove methods with equivalent in super classes.](#remove-methods-with-equivalent-in-super-classes)
     + [Categorize unclassified methods](#categorize-unclassified-methods)
@@ -91,6 +92,7 @@ If you write a cleaner that should run only when it is selected, override `#isEn
 - When a cleaner rewrites a method, the whole method is formatted with the formatter of the system. The diff can thus contain changes of layout. The methods without anything to clean keep their layout.
 - The cleaners applying a list of rewrites do not change a method that calls itself on `self`. This avoids infinite loops, but it means that recursive methods are not cleaned.
 - The order of the cleaners you select does not matter. *Chanel* sorts them because some of them prepare the work of others.
+- *Chanel* removes the variables that no method uses. If you need one of them, protect it with a pragma before the cleaning. See [Remove unused variables](#remove-unused-variables).
 
 ## Clean by groups and get a report
 
@@ -118,7 +120,7 @@ Run the groups in this order, because some prepare the next ones. `ChanelAbstrac
 | `tests` | Assertions, names of the test classes |
 | `conditionals` | Returns, assignments and useless branches in conditionals |
 | `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
-| `deadCode` | Unread temporaries, unused nodes, duplicated methods |
+| `deadCode` | Unread temporaries, unused nodes, duplicated methods, unused variables |
 
 If you write a default cleaner, override `#group` on its class side. Override also `#reasonToCheck:in:` if some of its changes can alter the behavior.
 
@@ -500,6 +502,35 @@ The expression assigned to the temporary is kept because it can have an effect. 
 
 *Warnings:*
 This might remove methods that were intentionally created with the flaw for testing purpose.
+
+### Remove unused variables
+
+*Cleaner:* `ChanelUnusedVariablesCleaner`
+
+Remove the instance variables, the class-instance variables and the shared variables that no method reads or writes.
+
+*Conditions for the cleanings to by applied:*
+- No method of the class, of its subclasses or of their extensions uses the variable, in any package of the image.
+- The variable is not in a trait or in a shared pool.
+- The variable is not a special slot.
+- No symbol or string in the packages to clean has the name of the variable, because the variable could be used by name. The [report](#clean-by-groups-and-get-a-report) lists these variables.
+- No pragma protects the variable.
+
+*Warnings:*
+A variable can be needed even if no loaded method uses it. For example, another project can use it, saved objects can have a value for it, or a test can need a class with an unused variable. Protect these variables with a pragma:
+
+```Smalltalk
+initialize
+
+	<ignoreUnusedVariables: #( instanceVariable1 instanceVariable2 )>
+	<ignoreUnusedClassVariables: #( SharedVariable )>
+	super initialize
+```
+
+- `ignoreUnusedVariables:` protects the instance variables. On the class side, it protects the class-instance variables.
+- `ignoreUnusedClassVariables:` protects the shared variables. It has to be on the instance side.
+- The pragma can be in any method of the class that defines the variable, but it is usually in `initialize`.
+- *Chanel* reads these pragmas in all the versions of Pharo. Since Pharo 12, the critiques of Pharo use them too.
 
 ### Remove duplicated methods from traits 
 
