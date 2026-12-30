@@ -9,6 +9,12 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelAST class >> astCacheClass [
+
+	^ ASTCache
+]
+
+{ #category : 'accessing' }
 ChanelAST class >> messageNodeClass [
 	^ RBMessageNode
 ]
