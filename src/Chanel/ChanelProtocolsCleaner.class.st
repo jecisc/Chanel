@@ -12,7 +12,7 @@ Find more in `self methodsInSpecificProtocolMap`, `self classSideMethodsInSpecif
 
 **I'll update some protocols to follow convensions.**
 
-For example I'll update initialize-release to initialize. Find more in `self protocolsToCleanMap`.
+For example I'll update initialize-release to initialization. Find more in `self protocolsToCleanMap`.
 
 **I'll ensure tests are in a protocl starting with ""test""**
 "

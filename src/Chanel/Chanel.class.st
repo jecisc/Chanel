@@ -32,6 +32,10 @@ Internal Representation and Key Implementation Points.
 
     Instance Variables
 	packages:		<aCollection>		List of packages to clean.
+	minimalPharoVersion:		<aNumber>		The oldest Pharo version on which the cleaned code has to work. It is infinite when the user does not give it. The cleaners that need a newer version do not run.
+
+    Shared Variables
+	Logger:		<aTinyLogger>		Logs the changes in the standard output and in the file Chanel.log. It is created the first time it is needed.
 
 "
 Class {
