@@ -70,6 +70,15 @@ ChanelReport >> classNames [
 	^ packages flatCollect: [ :package | package definedClasses asArray collect: #name ]
 ]
 
+{ #category : 'accessing' }
+ChanelReport >> classesImplementing: aSelector withoutUnderstanding: anotherSelector [
+	"Return the classes of the packages that implement the first message but do not understand the second one."
+
+	^ (startStates values
+		   select: [ :state | state method selector = aSelector and: [ (state methodClass canUnderstand: anotherSelector) not ] ]
+		   thenCollect: #methodClass) asSet
+]
+
 { #category : 'printing' }
 ChanelReport >> contents [
 	"Return the text to read after the cleaning: the changes of each cleaner, the ones to check, and what the cleaners cannot decide."

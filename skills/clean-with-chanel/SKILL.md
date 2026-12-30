@@ -39,7 +39,7 @@ Run the groups in this order, because some prepare the next ones:
 | Group | What it cleans |
 |---|---|
 | `protocols` | Standard protocols, unclassified methods, protocols of the overrides |
-| `expressions` | Aliases, negations, checks on nil and on emptiness |
+| `expressions` | Aliases, negations, checks on nil and on emptiness, fused messages on collections |
 | `tests` | Assertions, names of the test classes |
 | `conditionals` | Returns, assignments and useless branches in conditionals |
 | `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
@@ -56,6 +56,7 @@ When there are changes to check, the report ends with the path of a file with th
 | Reason in the report | Put the old code back when |
 |---|---|
 | does not understand the new message | The receiver can be an instance of a class listed at the end of the report |
+| the collection can contain nil | The collection can contain `nil`, and the block can return true for it |
 | can receive Float nan | The numbers can be `Float nan`, such as the result of a computation on data |
 | the receiver was evaluated twice | The receiver changes something, such as `stream next` |
 | the super call can be missing on purpose | A comment says so, or the method of the superclass must not run |

@@ -31,6 +31,7 @@ This page will list the cleanings produced by Chanel and explain the possible ca
     + [Remove unecessary assignments](#remove-unecessary-assignments)
     + [Nil equality cleaner](#nil-equality-cleaner)
     + [Remove unecessary not](#remove-unecessary-not)
+    + [Fused messages](#fused-messages)
     + [Extract return from conditionals](#extract-return-from-conditionals)
     + [Extract assignations from conditionals](#extract-assignations-from-conditionals)
     + [Condense sources](#condense-sources)
@@ -117,7 +118,7 @@ Run the groups in this order, because some prepare the next ones. `ChanelAbstrac
 | Group | What it cleans |
 |---|---|
 | `protocols` | Standard protocols, unclassified methods, protocols of the overrides |
-| `expressions` | Aliases, negations, checks on nil and on emptiness |
+| `expressions` | Aliases, negations, checks on nil and on emptiness, fused messages on collections |
 | `tests` | Assertions, names of the test classes |
 | `conditionals` | Returns, assignments and useless branches in conditionals |
 | `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
@@ -790,6 +791,35 @@ into:
 This cleaner might introduce problems in two cases:
 - You have classes implementing `#isEmpty` without `#isNotEmpty` for example.
 - You compare numbers that can be `Float nan`. The comparisons `<`, `<=`, `>` and `>=` with it return false, so `(x < y) not` returns true but its replacement `x >= y` returns false.
+
+### Fused messages
+
+*Cleaner:* `ChanelFusedMessagesCleaner`
+
+Chanel replaces two messages on a collection by one message that does both. The code is shorter and does not build an intermediate collection anymore. Here is the list of rewrites:
+
+| Original | Transformation |
+| ------------- | ------------- |
+| `(x collect: y) asSet` | `x collect: y as: Set` |
+| `(x select: y) size` | `x count: y` |
+| `(x detect: y ifNone: [ nil ]) isNil` | `x noneSatisfy: y` |
+| `(x detect: y ifNone: [ nil ]) isNotNil` | `x anySatisfy: y` |
+
+*Conditions for the cleanings to by applied:*
+- Can be applied on any classes and traits.
+- A pattern from the list above match.
+- The first message is not sent to `super`, because the new message of the superclass can use a method that the class overrides.
+- The last message is not in a cascade.
+- Does not apply if the application of the pattern would cause an infinit loop.
+
+*What Chanel does not replace:*
+- `(x collect: y) asArray` and `(x collect: y) asOrderedCollection`. With a set, `collect:` removes the duplicates but `collect:as:` keeps them.
+- `(x select: y) do: z`. `select:thenDo:` evaluates `z` during the iteration of `x`, so it fails when `z` removes elements from `x`.
+
+*Warnings:*
+This cleaning can cause trouble if:
+- The collection contains `nil`. When `detect:ifNone:` finds it, `isNil` returns true, but `noneSatisfy:` returns false. The report marks these changes with `CHECK`.
+- The receiver is not a real collection and does not understand the new message, such as a class that implements `select:` but not `count:`. The report marks the changes when one of the cleaned classes is like this.
 
 ### Extract return from conditionals
 
