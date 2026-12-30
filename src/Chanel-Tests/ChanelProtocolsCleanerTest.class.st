@@ -96,6 +96,26 @@ ChanelProtocolsCleanerTest >> testMethodInSpecificProtocolSharedByBothSides [
 ]
 
 { #category : 'tests' }
+ChanelProtocolsCleanerTest >> testResetInSpecificProtocolOnClassSide [
+
+	class class compile: 'reset' classified: 'random'.
+
+	self runCleaner.
+
+	self assert: (class class >> #reset) protocolName equals: 'class initialization'
+]
+
+{ #category : 'tests' }
+ChanelProtocolsCleanerTest >> testResetNotUpdatedOnInstanceSide [
+
+	class compile: 'reset' classified: 'random'.
+
+	self runCleaner.
+
+	self assert: (class >> #reset) protocolName equals: 'random'
+]
+
+{ #category : 'tests' }
 ChanelProtocolsCleanerTest >> testTestMethodInSpecificProtocol [
 	class := self createDefaultTestClass.
 	class compile: 'setUp' classified: 'random'.
