@@ -85,6 +85,24 @@ ChanelDuplicatedMethodFromTraitCleanerTest >> testDoesNotRemoveDuplicatedMethodF
 ]
 
 { #category : 'tests' }
+ChanelDuplicatedMethodFromTraitCleanerTest >> testDoesNotRemoveExtensionOfOtherPackage [
+
+	class setTraitComposition: trait.
+
+	trait compile: 'one
+	^ #one'.
+
+	class
+		compile: 'one
+	^ #one'
+		classified: self extensionProtocolName.
+
+	self runCleaner.
+
+	self assert: (class localSelectors includes: #one)
+]
+
+{ #category : 'tests' }
 ChanelDuplicatedMethodFromTraitCleanerTest >> testDoesNothingToClassWithoutTraitComposition [
 	trait
 		compile:
@@ -184,5 +202,24 @@ ChanelDuplicatedMethodFromTraitCleanerTest >> testRemoveDuplicatedMethodFromTrai
 
 	self assert: (trait2 localSelectors includes: #one).
 	self deny: (trait localSelectors includes: #one).
+	self deny: (class localSelectors includes: #one)
+]
+
+{ #category : 'tests' }
+ChanelDuplicatedMethodFromTraitCleanerTest >> testRemoveExtensionOfTheCleanedPackage [
+
+	class setTraitComposition: trait.
+
+	trait compile: 'one
+	^ #one'.
+
+	class
+		compile: 'one
+	^ #one'
+		classified: self extensionProtocolName.
+
+	self runCleanerOn: { extensionPackage }.
+
+	self assert: (trait localSelectors includes: #one).
 	self deny: (class localSelectors includes: #one)
 ]

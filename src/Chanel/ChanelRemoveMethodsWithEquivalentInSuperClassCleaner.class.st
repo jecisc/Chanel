@@ -21,12 +21,9 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleaner class >> requirements [
 { #category : 'cleaning' }
 ChanelRemoveMethodsWithEquivalentInSuperClassCleaner >> clean [
 
-	self configuration definedClasses
-		reject: #isTrait
-		thenDo: [ :class |
-				class localMethods , class class localMethods
-					select: [ :method | self hasEquivalentInSuperClass: method ]
-					thenDo: #removeMethod ]
+	self configuration localMethods
+		select: [ :method | method methodClass instanceSide isTrait not and: [ self hasEquivalentInSuperClass: method ] ]
+		thenDo: #removeMethod
 ]
 
 { #category : 'testing' }

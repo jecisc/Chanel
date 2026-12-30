@@ -14,7 +14,19 @@ Class {
 { #category : 'cleaning' }
 ChanelDuplicatedMethodFromTraitCleaner >> clean [
 
-	self configuration definedClasses
-		select: #hasTraitComposition
-		thenDo: #removeDuplicatedMethodsFromTrait
+	self configuration localMethods
+		select: [ :method | self isDuplicatedFromTrait: method ]
+		thenDo: #removeMethod
+]
+
+{ #category : 'testing' }
+ChanelDuplicatedMethodFromTraitCleaner >> isDuplicatedFromTrait: aMethod [
+
+	| class composition |
+	class := aMethod methodClass instanceSide.
+	class hasTraitComposition ifFalse: [ ^ false ].
+	composition := aMethod isInstanceSide
+		               ifTrue: [ class traitComposition ]
+		               ifFalse: [ class traitComposition classComposition ].
+	^ (composition compiledMethodAt: aMethod selector ifAbsent: [ ^ false ]) ast = aMethod ast
 ]
