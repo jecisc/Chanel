@@ -26,7 +26,12 @@ ChanelMethodsOnlyCallingSuperCleaner class >> reasonToCheck: aMethodChange in: a
 
 { #category : 'accessing' }
 ChanelMethodsOnlyCallingSuperCleaner class >> requirements [
-	^ { ChanelRemoveUnusedNodesFromASTCleaner. ChanelNilAssignationInInitializeCleaner . ChanelRemoveAssigmentWithoutEffectCleaner }
+
+	^ {
+		  ChanelRemoveUnusedNodesFromASTCleaner.
+		  ChanelNilAssignationInInitializeCleaner.
+		  ChanelRemoveAssigmentWithoutEffectCleaner.
+		  ChanelReturnSelfCleaner }
 ]
 
 { #category : 'cleaning' }
