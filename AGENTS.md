@@ -23,6 +23,7 @@ Metacello new
 - Each subclass of `ChanelAbstractCleaner` does one kind of cleaning in `#clean`. `ChanelAbstractCleaner class>>#cleaners` finds them, so there is no list to update.
 - `#requirements`, on the class side, gives the cleaners that have to run before this one. `ChanelCleanersOrderTest` tests these orders.
 - `#minimalPharoVersion` and `#isAvailableForPharo:` prevent the use of an API that the cleaned project cannot have. This is the version of the cleaned project, not the one of the image.
+- `#isEnabledByDefault`, on the class side, returns false for a cleaner that runs only when the user selects it.
 - `ChanelMethodRewriterCleaner` is the superclass of the cleaners that only replace AST patterns. They implement `#rewriter`.
 
 ## Support of several Pharo versions
