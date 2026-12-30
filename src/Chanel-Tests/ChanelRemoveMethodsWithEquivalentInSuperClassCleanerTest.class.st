@@ -33,6 +33,22 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testClassRemoveMetho
 ]
 
 { #category : 'tests' }
+ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveExtensionOfOtherPackage [
+
+	superClass compile: 'method
+	^2'.
+
+	class
+		compile: 'method
+	^2'
+		classified: self extensionProtocolName.
+
+	self runCleaner.
+
+	self assert: (class localSelectors includes: #method)
+]
+
+{ #category : 'tests' }
 ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveMethodIfNotPresentInSuperClass [
 	class compile: 'method
 	^3'.
@@ -120,6 +136,23 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveNot
 
 	self assert: (superClass localSelectors includes: #method).
 	self assert: (class localSelectors includes: #method)
+]
+
+{ #category : 'tests' }
+ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testRemoveExtensionOfTheCleanedPackage [
+
+	superClass compile: 'method
+	^2'.
+
+	class
+		compile: 'method
+	^2'
+		classified: self extensionProtocolName.
+
+	self runCleanerOn: { extensionPackage }.
+
+	self assert: (superClass localSelectors includes: #method).
+	self deny: (class localSelectors includes: #method)
 ]
 
 { #category : 'tests' }
