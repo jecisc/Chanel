@@ -93,6 +93,17 @@ ChanelManualChecksTest >> testAbstractMethodNotImplementedOnClassSide [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testAbstractMethodOutsideOfTesting [
+
+	class
+		compile: 'isFoo
+	self subclassResponsibility'
+		classified: 'accessing'.
+
+	self assert: self checks methodsOutsideOfTesting asArray equals: { (class name , '>>#isFoo [accessing]') }
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testBaselineCanBeAtPackageRoot [
 
 	self createSubclassOf: BaselineOf named: #BaselineOfChanelFake.
@@ -143,6 +154,17 @@ ChanelManualChecksTest >> testContentsWithoutResult [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testExtensionCanBeOutsideOfTesting [
+
+	class
+		compile: 'isFoo
+	^ true'
+		classified: self extensionProtocolName.
+
+	self assertEmpty: self checks methodsOutsideOfTesting
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testManifestIsIgnored [
 
 	package packageComment: 'I have a comment'.
@@ -160,12 +182,91 @@ ChanelManualChecksTest >> testMethodOfTheOnlySubclassIsNotToDeclare [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testMethodOutsideOfTesting [
+
+	class
+		compile: 'hasFoo
+	^ true'
+		classified: 'accessing'.
+	class class
+		compile: 'isFoo: anObject
+	^ true'
+		classified: 'accessing'.
+	self assertCollection: self checks methodsOutsideOfTesting hasSameElements: {
+			(class name , '>>#hasFoo [accessing]').
+			(class name , ' class>>#isFoo: [accessing]') }.
+
+	class
+		compile: 'hasFoo
+	^ true'
+		classified: 'testing'.
+	class class
+		compile: 'isFoo: anObject
+	^ true'
+		classified: 'testing - foo'.
+	self assertEmpty: self checks methodsOutsideOfTesting
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testMethodOutsideOfTestingWithOtherName [
+
+	class
+		compile: 'issues
+	^ 1'
+		classified: 'accessing'.
+	class
+		compile: 'hash
+	^ 1'
+		classified: 'comparing'.
+
+	self assertEmpty: self checks methodsOutsideOfTesting
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testOverrideInProtocolOfOverriddenMethodCanBeOutsideOfTesting [
+
+	| subclass |
+	class
+		compile: 'isFoo
+	^ true'
+		classified: 'accessing'.
+	subclass := self createSubclass: 'One'.
+	subclass
+		compile: 'isFoo
+	^ false'
+		classified: 'accessing'.
+	self assert: self checks methodsOutsideOfTesting asArray equals: { (class name , '>>#isFoo [accessing]') }
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testPackageWithoutComment [
 
 	self assert: self checks packagesWithoutComment asArray equals: { package name }.
 
 	package packageComment: 'I have a comment'.
 	self assertEmpty: self checks packagesWithoutComment
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testPrivateMethodCanBeOutsideOfTesting [
+
+	class
+		compile: 'isFoo
+	^ true'
+		classified: 'private'.
+
+	self assertEmpty: self checks methodsOutsideOfTesting
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testSetterCanBeOutsideOfTesting [
+
+	class
+		compile: 'isFoo: aBoolean
+	aBoolean printString'
+		classified: 'accessing'.
+
+	self assertEmpty: self checks methodsOutsideOfTesting
 ]
 
 { #category : 'tests' }

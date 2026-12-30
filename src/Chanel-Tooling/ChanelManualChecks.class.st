@@ -68,6 +68,13 @@ ChanelManualChecks >> abstractMethodsOf: aClass [
 		  aClass class } flatCollect: [ :side | (side allSelectors collect: [ :selector | side lookupSelector: selector ] as: Array) select: [ :method | method isSubclassResponsibility ] ]
 ]
 
+{ #category : 'testing' }
+ChanelManualChecks >> canContainTestingMethods: aProtocolName [
+	"A method is private on purpose, so it can stay there."
+
+	^ (aProtocolName includesSubstring: 'testing') or: [ aProtocolName beginsWith: 'private' ]
+]
+
 { #category : 'accessing' }
 ChanelManualChecks >> checks [
 	"Return an association for each check, from its title to its results."
@@ -76,6 +83,7 @@ ChanelManualChecks >> checks [
 		  ('Classes without comment' -> self classesWithoutComment).
 		  ('Packages without comment' -> self packagesWithoutComment).
 		  ('Classes at the root of their package' -> self classesAtPackageRoot).
+		  ('Methods beginning with is or has outside of the protocol testing' -> self methodsOutsideOfTesting).
 		  ('Classes not marked abstract' -> self classesNotMarkedAbstract).
 		  ('Abstract methods not implemented' -> self abstractMethodsNotImplemented).
 		  ('Abstract methods not declared' -> self abstractMethodsNotDeclared).
@@ -138,6 +146,22 @@ ChanelManualChecks >> definedClasses [
 ]
 
 { #category : 'testing' }
+ChanelManualChecks >> isInProtocolOfOverriddenMethod: aMethod [
+
+	| superclass overriddenMethod |
+	superclass := aMethod methodClass superclass ifNil: [ ^ false ].
+	overriddenMethod := (superclass lookupSelector: aMethod selector) ifNil: [ ^ false ].
+	^ overriddenMethod protocolName = aMethod protocolName
+]
+
+{ #category : 'testing' }
+ChanelManualChecks >> isNamedLikeTestingMethod: aSelector [
+	"The uppercase letter excludes names such as #issues or #hash."
+
+	^ #( 'is' 'has' ) anySatisfy: [ :prefix | (aSelector beginsWith: prefix) and: [ aSelector size > prefix size and: [ (aSelector at: prefix size + 1) isUppercase ] ] ]
+]
+
+{ #category : 'testing' }
 ChanelManualChecks >> isOnlyInUnsentAccessors: aVariable [
 
 	| methods |
@@ -156,6 +180,19 @@ ChanelManualChecks >> isSent: aSelector [
 ChanelManualChecks >> looksAbstract: aClass [
 
 	^ aClass subclasses isNotEmpty or: [ aClass hasAbstractMethods ]
+]
+
+{ #category : 'checks - organization' }
+ChanelManualChecks >> methodsOutsideOfTesting [
+	"Return the methods whose name begins with is or has and that seem to answer a boolean, but that are not in the protocol testing. I ignore the overrides that follow the protocol of the method they override."
+
+	^ self definedClasses flatCollect: [ :class |
+			  {
+				  class.
+				  class class } flatCollect: [ :side |
+					  side localMethods asArray
+						  select: [ :method | self shouldBeInTesting: method ]
+						  thenCollect: [ :method | (self nameOf: method selector in: side) , ' [' , method protocolName , ']' ] ] ]
 ]
 
 { #category : 'private' }
@@ -178,6 +215,13 @@ ChanelManualChecks >> packagesWithoutComment [
 		  thenCollect: [ :package | package name ]
 ]
 
+{ #category : 'testing' }
+ChanelManualChecks >> returnsValue: aMethod [
+	"A setter such as #isVisible: returns nothing. An abstract method returns nothing either, but its implementations do."
+
+	^ aMethod isSubclassResponsibility or: [ aMethod ast allChildren anySatisfy: #isReturn ]
+]
+
 { #category : 'private' }
 ChanelManualChecks >> selectorsInAllSubclassesOf: aClass [
 	"The tests are not a part of the protocol that the subclasses share."
@@ -197,6 +241,15 @@ ChanelManualChecks >> sentSelectors [
 						  select: [ :literal | literal isSymbol and: [ literal ~~ method selector ] ]
 						  thenDo: [ :literal | sentSelectors add: literal ] ].
 			  sentSelectors ]
+]
+
+{ #category : 'testing' }
+ChanelManualChecks >> shouldBeInTesting: aMethod [
+
+	(self canContainTestingMethods: aMethod protocolName) ifTrue: [ ^ false ].
+	(aMethod isExtension or: [ aMethod isTestMethod ]) ifTrue: [ ^ false ].
+	(self isNamedLikeTestingMethod: aMethod selector) ifFalse: [ ^ false ].
+	^ (self returnsValue: aMethod) and: [ (self isInProtocolOfOverriddenMethod: aMethod) not ]
 ]
 
 { #category : 'checks - variables' }
