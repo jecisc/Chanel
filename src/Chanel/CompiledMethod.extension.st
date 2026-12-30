@@ -31,6 +31,13 @@ CompiledMethod >> installAST [
 ]
 
 { #category : '*Chanel' }
+CompiledMethod >> isIgnoredByCleaner: aCleaner [
+	"Return true if a pragma of the method asks to ignore all the cleaners or this one."
+
+	^ self pragmas anySatisfy: [ :pragma | pragma selector = #ignoreChanel or: [ pragma selector = #ignoreChanelCleaners: and: [ (pragma argumentAt: 1) includes: aCleaner name ] ] ]
+]
+
+{ #category : '*Chanel' }
 CompiledMethod >> isInstanceSide [
 	^ self methodClass isInstanceSide
 ]

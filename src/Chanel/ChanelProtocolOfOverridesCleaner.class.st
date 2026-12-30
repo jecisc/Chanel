@@ -63,7 +63,7 @@ ChanelProtocolOfOverridesCleaner class >> isInAnotherProtocolThanItsOverriddenMe
 	method := aMethodState method.
 	overriddenMethod := aMethodState overriddenMethod ifNil: [ ^ false ].
 	(aCollectionOfPackages includes: overriddenMethod package) ifTrue: [ ^ false ].
-	(method isExtension or: [ method isTestMethod or: [ overriddenMethod isExtension ] ]) ifTrue: [ ^ false ].
+	(method isExtension or: [ method isTestMethod or: [ overriddenMethod isExtension or: [ method isIgnoredByCleaner: self ] ] ]) ifTrue: [ ^ false ].
 	^ overriddenMethod protocolName ~= aMethodState protocolName
 ]
 
@@ -83,7 +83,7 @@ ChanelProtocolOfOverridesCleaner >> clean [
 	classes := (self configuration definedClasses reject: #isTrait) asArray sort: [ :class1 :class2 | class1 allSuperclasses size <= class2 allSuperclasses size ].
 	classes do: [ :class |
 			class localMethods , class class localMethods
-				reject: [ :method | method isExtension or: [ method isTestMethod ] ]
+				reject: [ :method | method isExtension or: [ method isTestMethod or: [ method isIgnoredByCleaner: self class ] ] ]
 				thenDo: [ :method | self cleanProtocolOf: method ] ]
 ]
 

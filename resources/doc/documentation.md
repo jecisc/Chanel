@@ -5,6 +5,7 @@ This page will list the cleanings produced by Chanel and explain the possible ca
 - [Documentation](#documentation)
   * [Quick start](#quick-start)
   * [Default cleaners](#default-cleaners)
+  * [Ignore methods](#ignore-methods)
   * [What to know before a cleaning](#what-to-know-before-a-cleaning)
   * [Clean by groups and get a report](#clean-by-groups-and-get-a-report)
   * [List the manual checks](#list-the-manual-checks)
@@ -86,6 +87,33 @@ Chanel perfume: packages using: (ChanelAbstractCleaner defaultCleaners copyWith:
 ```
 
 If you write a cleaner that should run only when it is selected, override `#isEnabledByDefault` on its class side to return `false`.
+
+## Ignore methods
+
+A pragma protects a method from the cleanings. Use it when the code is written this way on purpose, for example in a test of the pattern that a cleaner replaces.
+
+`ignoreChanel` protects the method from all the cleaners:
+
+```Smalltalk
+testNotNil
+	"I test #notNil, so it should not become #isNotNil."
+
+	<ignoreChanel>
+	self assert: Object new notNil
+```
+
+`ignoreChanelCleaners:` protects it only from the cleaners you name. The other cleaners still clean the method:
+
+```Smalltalk
+initialize
+
+	<ignoreChanelCleaners: #( ChanelProtocolsCleaner ChanelEnsureSuperIsCalledCleaner )>
+	self reset
+```
+
+These pragmas protect only the method they are in:
+- To keep an unused variable, use the pragmas of [Remove unused variables](#remove-unused-variables).
+- To keep the name of a test case, do not run `ChanelTestCaseNameCleaner`.
 
 ## What to know before a cleaning
 

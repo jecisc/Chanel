@@ -102,6 +102,14 @@ ChanelReportTest >> testFusedMessageUnknownFromAClassOfThePackageIsToCheck [
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testIgnoredOverridesOfMethodsOutsideOfThePackagesAreNotListed [
+
+	class compile: 'printOn: aStream <ignoreChanel> aStream << ''fake''' classified: 'accessing'.
+
+	self deny: ((self runGroup: #protocols) contents includesSubstring: class name)
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testNegatedComparisonIsToCheck [
 
 	class compile: 'toCheck ^ (self items < 3) not' classified: 'accessing'.

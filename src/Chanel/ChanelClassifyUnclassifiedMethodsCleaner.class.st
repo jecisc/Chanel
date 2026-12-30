@@ -44,5 +44,8 @@ ChanelClassifyUnclassifiedMethodsCleaner >> clean [
 	self configuration definedClasses do: [ :class |
 			{
 				class.
-				class class } do: [ :side | side uncategorizedSelectors do: [ :selector | self classify: side >> selector ] ] ]
+				class class } do: [ :side |
+					side uncategorizedSelectors
+						reject: [ :selector | side >> selector isIgnoredByCleaner: self class ]
+						thenDo: [ :selector | self classify: side >> selector ] ] ]
 ]
