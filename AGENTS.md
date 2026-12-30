@@ -25,6 +25,9 @@ Metacello new
 - `#minimalPharoVersion` and `#isAvailableForPharo:` prevent the use of an API that the cleaned project cannot have. This is the version of the cleaned project, not the one of the image.
 - `#isEnabledByDefault`, on the class side, returns false for a cleaner that runs only when the user selects it.
 - `ChanelMethodRewriterCleaner` is the superclass of the cleaners that only replace AST patterns. They implement `#rewriter`.
+- `#group`, on the class side, returns the group in which `Chanel class>>#perfume:group:forPharo:` runs the cleaner. Each default cleaner needs one.
+- `#reasonToCheck:in:`, on the class side, returns why a change can alter the behavior of the cleaned code. `ChanelReport` lists these changes. Override it when the cleaner has such edge cases.
+- `skills/clean-with-chanel` is the skill that users install to clean their projects with an AI agent. When you add a reason to check a change, add it to the table of this skill.
 
 ## Support of several Pharo versions
 

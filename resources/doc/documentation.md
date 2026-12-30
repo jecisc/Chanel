@@ -6,6 +6,7 @@ This page will list the cleanings produced by Chanel and explain the possible ca
   * [Quick start](#quick-start)
   * [Default cleaners](#default-cleaners)
   * [What to know before a cleaning](#what-to-know-before-a-cleaning)
+  * [Clean by groups and get a report](#clean-by-groups-and-get-a-report)
   * [Logging changes](#logging-changes)
   * [Cleaners descriptions](#cleaners-descriptions)
     + [Tests equality](#tests-equality)
@@ -90,6 +91,36 @@ If you write a cleaner that should run only when it is selected, override `#isEn
 - When a cleaner rewrites a method, the whole method is formatted with the formatter of the system. The diff can thus contain changes of layout. The methods without anything to clean keep their layout.
 - The cleaners applying a list of rewrites do not change a method that calls itself on `self`. This avoids infinite loops, but it means that recursive methods are not cleaned.
 - The order of the cleaners you select does not matter. *Chanel* sorts them because some of them prepare the work of others.
+
+## Clean by groups and get a report
+
+Reading the diff of a large project is long. *Chanel* can run its default cleaners by groups, and return a report that lists only the changes that can alter the behavior of your code:
+
+```Smalltalk
+(Chanel perfume: packages group: #expressions forPharo: 11) contents.
+```
+
+For example:
+
+```
+ChanelNilEqualitySimplifierCleaner: 1 changed
+ChanelRemoveUnecesaryNotCleaner: 2 changed
+	CHECK 1, the comparison can receive Float nan: MyClass>>#isSmall
+Old and new code of the changes to check: /path/of/the/image/chanel-expressions.txt
+```
+
+Run the groups in this order, because some prepare the next ones. `ChanelAbstractCleaner groups` returns them.
+
+| Group | What it cleans |
+|---|---|
+| `protocols` | Standard protocols, unclassified methods, protocols of the overrides |
+| `expressions` | Aliases, negations, checks on nil and on emptiness |
+| `tests` | Assertions, names of the test classes |
+| `conditionals` | Returns, assignments and useless branches in conditionals |
+| `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
+| `deadCode` | Unread temporaries, unused nodes, duplicated methods |
+
+If you write a default cleaner, override `#group` on its class side. Override also `#reasonToCheck:in:` if some of its changes can alter the behavior.
 
 ## Logging changes
 
