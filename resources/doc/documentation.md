@@ -4,10 +4,13 @@ This page will list the cleanings produced by Chanel and explain the possible ca
 
 - [Documentation](#documentation)
   * [Quick start](#quick-start)
+  * [Default cleaners](#default-cleaners)
+  * [What to know before a cleaning](#what-to-know-before-a-cleaning)
   * [Logging changes](#logging-changes)
   * [Cleaners descriptions](#cleaners-descriptions)
     + [Tests equality](#tests-equality)
     + [Clean protocols](#clean-protocols)
+    + [Protocols of overrides](#protocols-of-overrides)
     + [Nil conditional simplifications](#nil-conditional-simplifications)
     + [Empty conditional simplifications](#empty-conditional-simplifications)
     + [Cut conditionals branches](#cut-conditionals-branches)
@@ -46,7 +49,7 @@ It is also possible to run only some cleaners selecting them manually.
 Chanel perfume: packages using: { ChanelTestEqualityCleaner . ChanelProtocolsCleaner  }.
 ```
 
-You can find the full list of cleaners running `ChanelAbstractCleaner cleaners asArray`.
+You can find the full list of cleaners running `ChanelAbstractCleaner cleaners asArray`. Some of them run only if you select them: see [Default cleaners](#default-cleaners).
 
 A last parameter interesting to configure is the minimal Pharo version on which the project should work.
 *Chanel* contains cleaners that are using methods introduced only recent versions of Pharo. 
@@ -59,6 +62,34 @@ Chanel perfume: packages using: { ChanelTestEqualityCleaner . ChanelProtocolsCl
 ```
 
 > You can open playgrounds containing those snippets via the world menu once the project is installed.
+
+## Default cleaners
+
+When you do not select the cleaners, *Chanel* runs only the default ones. You can find them running `ChanelAbstractCleaner defaultCleaners asArray`.
+
+A cleaner is not in this list when its changes are not interesting for most projects. Currently, the only one is `ChanelCondenseMethodsCleaner`, because it changes only the layout of the methods. See [Condense sources](#condense-sources).
+
+To run a cleaner that is not a default one, select it:
+
+```Smalltalk
+Chanel perfume: packages using: { ChanelCondenseMethodsCleaner }.
+```
+
+Or add it to the default ones:
+
+```Smalltalk
+Chanel perfume: packages using: (ChanelAbstractCleaner defaultCleaners copyWith: ChanelCondenseMethodsCleaner).
+```
+
+If you write a cleaner that should run only when it is selected, override `#isEnabledByDefault` on its class side to return `false`.
+
+## What to know before a cleaning
+
+- *Chanel* changes the code of the image directly. Commit your changes before you run it, then read the diff of what it did before you commit.
+- *Chanel* cleans the methods of the packages you give. This includes the extensions they add to classes of other packages, but not the extensions that other packages add to their classes. Some cleaners ignore all the extensions. In that case, it is in their conditions.
+- When a cleaner rewrites a method, the whole method is formatted with the formatter of the system. The diff can thus contain changes of layout. The methods without anything to clean keep their layout.
+- The cleaners applying a list of rewrites do not change a method that calls itself on `self`. This avoids infinite loops, but it means that recursive methods are not cleaned.
+- The order of the cleaners you select does not matter. *Chanel* sorts them because some of them prepare the work of others.
 
 ## Logging changes
 
@@ -86,6 +117,8 @@ This section will go over every cleaners and explain their behavior.
 
 ### Tests equality
 
+*Cleaner:* `ChanelTestEqualityCleaner`
+
 Chanel iterates on all the tests of the packages and clean equality assertions. 
 Here is the list of rewrites it will apply:
 
@@ -96,11 +129,11 @@ Here is the list of rewrites it will apply:
 | `x assert: y == z` | `x assert: y identicalTo: z` |
 | `x deny: y == z` | `x deny: y identicalTo: z` |
 | `x assert: y = true` | `x assert: y` |
-| `x deny y = true` | `x deny: y` |
+| `x deny: y = true` | `x deny: y` |
 | `x assert: y = false` | `x deny: y` |
 | `x deny: y = false` | `x assert: y` |
 | `x assert: y equals: true` | `x assert: y` |
-| `x deny y equals: true` | `x deny: y` |
+| `x deny: y equals: true` | `x deny: y` |
 | `x assert: y equals: false` | `x deny: y` |
 | `x deny: y equals: false` | `x assert: y` |
 | `x assert: y identicalTo: true` | `x assert: y` |
@@ -125,14 +158,18 @@ You can precise the minimal Pharo version on which the project should run to avo
 
 ### Clean protocols
 
+*Cleaner:* `ChanelProtocolsCleaner`
+
 Channel do multiple cleanings in protocols. 
 
-**Channel ensures that some methods are in the right protocol. For example, `#initialize` should be in `#initialization`.**
+**Channel ensures that some methods are in the right protocol. For example, `#initialize` should be in `#initialization` on the instance side.**
+
+On the class side, `#initialize` and `#reset` should be in `#'class initialization'`.
 
 *Conditions for the cleanings to by applied:*
 - Cleaned methods should not be extensions.
 - Can be applied on instance and class side of traits and classes.
-- The method selector need to be present in  `ChanelProtocolsCleaner methodsInSpecificProtocolMap`.
+- The method selector need to be present in `ChanelProtocolsCleaner methodsInSpecificProtocolMap` for the instance side, or in `ChanelProtocolsCleaner classSideMethodsInSpecificProtocolMap` for the class side.
 
 **Channel ensures that some test case methods are in the right protocol. For example, `#setUp` should be in `#running`.**
 
@@ -150,7 +187,7 @@ Channel do multiple cleanings in protocols.
 - The method should have no argument and start with `test` or `should`.
 - The protocol of the method does not start with `test`.
 
-**Chanel updates some protocols to follow convensions. For examplee it updates `#initialize-release` to `#initialize`. Find more in `ChanelProtocolsCleaner protocolsToCleanMap`.**
+**Chanel updates some protocols to follow convensions. For example it updates `#initialize-release` to `#initialization`. Find more in `ChanelProtocolsCleaner protocolsToCleanMap`.**
 
 *Conditions for the cleanings to by applied:*
 - Cleaned methods should not be extensions.
@@ -160,7 +197,25 @@ Channel do multiple cleanings in protocols.
 *Warnings:*
 This cleaning should not have any counter indication.
 
+### Protocols of overrides
+
+*Cleaner:* `ChanelProtocolOfOverridesCleaner`
+
+Chanel moves a method overriding another one to the protocol of the overridden method. A method is thus in the same protocol in a whole hierarchy.
+
+*Conditions for the cleanings to be applied:*
+- Can be applied on instance and class side of classes. Does not work on traits.
+- The overridden method needs to be in the packages to clean. For example, an override of `Object>>#printOn:` keeps its protocol, because your project can have a better one.
+- The method and the overridden method should not be extensions.
+- The method should not be a test.
+- The overridden method should not be in `as yet unclassified`.
+
+*Warnings:*
+If the overridden method is in a wrong protocol, its overrides follow it. For example, if `#hasChanges` is in `accessing` in the superclass and in `testing` in a subclass, it goes to `accessing` in the subclass. In that case, fix the protocol in the superclass and run the cleaner again.
+
 ### Nil conditional simplifications
+
+*Cleaner:* `ChanelNilConditionalSimplifierCleaner`
 
 Chanel simplifies conditionals. For example it will rewrite:
 
@@ -178,6 +233,7 @@ Chanel simplifies conditionals. For example it will rewrite:
 *Conditions for the cleanings to by applied:*
 - Can be applied on any classes and traits.
 - A pattern from the list above match.
+- `x isNil ifTrue: y` and `x isNotNil ifFalse: y` apply only if the value of the conditional is not used. When the branch is not executed, the original returns `nil` but the replacement returns `x`. The value is considered as used if it is returned, assigned, given as an argument, or if the conditional is the last statement of a block.
 - Does not apply if the application of the pattern would cause an infinit loop. For example it will **not** rewrite:
 
 ```Smalltalk
@@ -196,6 +252,8 @@ ifNotNil: aBlock
 The only danger of this cleaning happens for projects working on multiple Smalltalks
 
 ### Empty conditional simplifications
+
+*Cleaner:* `ChanelEmptyConditionalSimplifierCleaner`
 
 Chanel simplifies empty conditionals. For example it will rewrite:
 
@@ -225,10 +283,11 @@ Chanel simplifies empty conditionals. For example it will rewrite:
 *Conditions for the cleanings to by applied:*
 - Can be applied on any classes and traits.
 - A pattern from the list above match.
+- The patterns with only one branch, such as `x isEmpty ifTrue: y`, apply only if the value of the conditional is not used. When the branch is not executed, the original returns `nil` but the replacement returns `x`. The value is considered as used if it is returned, assigned, given as an argument, or if the conditional is the last statement of a block.
 - Does not apply if the application of the pattern would cause an infinit loop. For example it will **not** rewrite:
 
 ```Smalltalk
-ifEmpty:: aBlock
+ifEmpty: aBlock
 	^ self isEmpty ifTrue: aBlock
 ```
 
@@ -245,6 +304,8 @@ This cleaner might introduce problems in two cases:
 - You have your own objects implementing #isEmpty or #isNotEmpty but not the conditionals. 
 
 ### Cut conditionals branches
+
+*Cleaner:* `ChanelCutConditionalBranchesCleaner`
 
 Chanel simplifies some conditionals by cutting branches. For example it will rewrite:
 
@@ -277,13 +338,17 @@ Chanel simplifies some conditionals by cutting branches. For example it will rew
 *Conditions for the cleanings to by applied:*
 - Can be applied on any classes and traits.
 - A pattern from the list above match.
-- Does not apply if the application of the pattern would cause an infinit loop. For example it will **not** rewrite:
+- Does not apply if the application of the pattern would cause an infinit loop.
 
 *Warnings:*
-The only danger of this cleaning happens for projects working on multiple Smalltalks or if an object implements parts of common Pharo API but not all
+This cleaner might introduce problems in two cases:
+- Your project works on multiple Smalltalks or has objects implementing parts of the common Pharo API but not all
+- The receiver is a message with side effects. For example, `stream next ifNotNil: [ stream next ]` becomes `stream next`, which reads one element instead of two.
 
 
 ### Methods with alias unification
+
+*Cleaner:* `ChanelMethodAliasesCleaner`
 
 Chanel unify the use of some methods with alias. Here is the list of rewrites:
 
@@ -319,6 +384,8 @@ The only danger of this cleaning happens for projects working on multiple Smallt
 
 ### Test case names
 
+*Cleaner:* `ChanelTestCaseNameCleaner`
+
 Chanel rename each test case ending with `Tests` te end with `Test` since this is `a XXTestCase`.
 
 *Conditions for the cleanings to by applied:*
@@ -327,9 +394,11 @@ Chanel rename each test case ending with `Tests` te end with `Test` since this i
 - The system should not contain a class with the same name without the final `s`.
 
 *Warnings:*
-This cleaning should not have any counter indication.
+The references to the class are updated in the code, but not its name in strings or in files outside of the image, such as a CI configuration.
 
 ### Ensure right super are call
+
+*Cleaner:* `ChanelEnsureSuperIsCalledCleaner`
 
 **Ensure `#setUp` in TestCases always begins by `super setUp` (move it if not the first messand sent)**
 
@@ -360,16 +429,23 @@ A problem might happen if a super was deliberatly ignored.
 
 ### Remove nil assignments in initialization
 
+*Cleaner:* `ChanelNilAssignationInInitializeCleaner`
+
 Chanel removes all nil assignations in `initialize` methods because most of the time they are not needed. 
 
 *Conditions for the cleanings to by applied:*
 - The method selector needs to be `#initialize`.
+- The method needs to be on the instance side. The class side `#initialize` can be executed again to reset the class, so its nil assignations are useful.
 - The method should contain nil assignations.
 
 *Warnings:*
-This might be a problem in some rare case where #initialize methods are called by teh user to reset an instance. In that case it is recommended to create a `#reset` method.
+This might be a problem in two rare cases:
+- `#initialize` is called by the user to reset an instance. In that case it is recommended to create a `#reset` method.
+- The assignation replaces a value set by the `#initialize` of a superclass. Without it, the variable keeps the value of the superclass.
 
 ### Remove methods only calling super
+
+*Cleaner:* `ChanelMethodsOnlyCallingSuperCleaner`
 
 Remove each methods only doing a super call. This does not remove methods with pragmas.
 
@@ -382,15 +458,21 @@ This might remove methods added just to add comments in a subclass.
 
 ### Remove unread temporaries
 
+*Cleaner:* `ChanelUnreadTemporaryCleaner`
+
 Remove all temporaries that are defined but not read.
 
 *Conditions for the cleanings to by applied:*
 - The method should have at least one temporary that is never read in its scope.
 
+The expression assigned to the temporary is kept because it can have an effect. For example, `temporary := self compute` becomes `self compute`.
+
 *Warnings:*
 This might remove methods that were intentionally created with the flaw for testing purpose.
 
 ### Remove duplicated methods from traits 
+
+*Cleaner:* `ChanelDuplicatedMethodFromTraitCleaner`
 
 If methods present on traits are duplicated in a classe or a trait using the trait, Chanel removes the duplicated version.
 
@@ -399,9 +481,11 @@ If methods present on traits are duplicated in a classe or a trait using the tra
 - The method should have another method in the trait composition with the same name and the same AST.
 
 *Warnings:*
-This cleaning should not have any counter indication.
+The comments are not compared. If the removed method had its own comment, it is lost.
 
 ### Remove methods with equivalent in super classes.
+
+*Cleaner:* `ChanelRemoveMethodsWithEquivalentInSuperClassCleaner`
 
 If a methods has an equivalent method of the same name in a super class, Chanel remove the method.
 
@@ -410,11 +494,14 @@ If a methods has an equivalent method of the same name in a super class, Chanel 
 - The superclass of the method should not be nil.
 - The method should override another method in the hierarchy.
 - The overriden method as the same AST than the overriding method.
+- The method should not send a message to `super`. The lookup of a super send does not start at the same class in the two methods, so they are not equivalent.
 
 *Warnings:*
-This cleaning should not have any counter indication.
+The comments are not compared. If the removed method had its own comment, it is lost.
 
 ### Categorize unclassified methods
+
+*Cleaner:* `ChanelClassifyUnclassifiedMethodsCleaner`
 
 Chanel try to use the system method categorizer to classify unclassified methods.
 
@@ -423,10 +510,12 @@ Chanel try to use the system method categorizer to classify unclassified methods
 - The protocol of the method needs to by `as yet unclassified`.
 
 *Warnings:*
-This cleaning should not have any counter indication.
+The system guesses the protocol, so check the result.
 
 
 ### Empty assertions
+
+*Cleaner:* `ChanelTestEmptyAssertionsCleaner`
 
 Chanel iterates on all the tests of the packages and clean empty assertions. 
 Here is the list of rewrites it will apply:
@@ -451,6 +540,8 @@ The danger of this cleaning happens on projects working in Pharo < 8. Some of th
 You can precise the minimal Pharo version on which the project should run to avoid the application of those rules.
 
 ### Remove useless nodes from AST
+
+*Cleaner:* `ChanelRemoveUnusedNodesFromASTCleaner`
 
 Chanel goes over all the methods in the system to remove some useless nodes.
 
@@ -483,6 +574,8 @@ This cleaner has multiple warnings:
 
 ### Remove unecessary assignments
 
+*Cleaner:* `ChanelRemoveAssigmentWithoutEffectCleaner`
+
 Chanels removes assigments to itself. For example it will rewrite:
 
 ```Smalltalk
@@ -510,6 +603,8 @@ test
 This cleaning should not have any counter indication.
 
 ### Nil equality cleaner
+
+*Cleaner:* `ChanelNilEqualitySimplifierCleaner`
 
 
 Chanel replace of nil equality by #isNil or #isNotNil. Here is the list of rewrites:
@@ -542,6 +637,8 @@ isNil
 The only danger of this cleaning happens for projects working on multiple Smalltalks or is a project implements ont of those methods and do something else than the ones present in Pharo.
 
 ### Remove unecessary not
+
+*Cleaner:* `ChanelRemoveUnecesaryNotCleaner`
 
 Chanel remove some unecessary call to `not` to make code easier to read. Here is the list of rewrites:
 
@@ -597,9 +694,13 @@ into:
 ```
 
 *Warnings:*
-This cleaner can be dangerous if you have classes implementing #`isEmpty` without #`isNotEmpty` for example.
+This cleaner might introduce problems in two cases:
+- You have classes implementing `#isEmpty` without `#isNotEmpty` for example.
+- You compare numbers that can be `Float nan`. The comparisons `<`, `<=`, `>` and `>=` with it return false, so `(x < y) not` returns true but its replacement `x >= y` returns false.
 
 ### Extract return from conditionals
+
+*Cleaner:* `ChanelExtractReturnFromAllBranchesCleaner`
 
 In case a conditional ends with a return in all its branches, `Chanel` tries to extract it.
 
@@ -625,6 +726,8 @@ This cleaning should not have any counter indication.
 
 ### Extract assignations from conditionals
 
+*Cleaner:* `ChanelExtractAssignationsFromConditionals`
+
 In case a conditional ends with an assignation to the same variable in all its branches, `Chanel` tries to extract it.
 
 List of supported conditionals:
@@ -648,10 +751,15 @@ This cleaning should not have any counter indication.
 
 ### Condense sources
 
+*Cleaner:* `ChanelCondenseMethodsCleaner` (not run by default)
+
 A cleaner will take care of removing the useless spaces at the end of lines and the final dots of methods.
+
+This changes only the layout of the methods, so the cleaner runs only if you select it. See [Default cleaners](#default-cleaners).
 
 *Conditions for the cleanings to by applied:*
 - It exists a useless space at the end of a line or a final dot at the end of the method.
+- *Chanel* runs in Pharo 11 or more. The cleaner does not exist in the previous versions.
 
 *Warnings:*
-This can remove final spaces at the end of a line in a String.
+This can remove final spaces at the end of a line in a String, which changes the value of the String.
