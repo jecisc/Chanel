@@ -1,4 +1,4 @@
-# Chanel <img src="https://raw.githubusercontent.com/jecisc/Chanel/master/resources/perfume.png" width="35">
+# Chanel <img src="https://raw.githubusercontent.com/jecisc/Chanel/master/resources/perfume2.png" width="35" alt="Logo of Chanel">
 
 [![CI](https://github.com/jecisc/Chanel/actions/workflows/continuous.yml/badge.svg)](https://github.com/jecisc/Chanel/actions/workflows/continuous.yml)
 [![Coverage Status](https://coveralls.io/repos/github/jecisc/Chanel/badge.svg?branch=master)](https://coveralls.io/github/jecisc/Chanel?branch=master)
@@ -41,29 +41,6 @@ To add it to your baseline:
 ```
 
 Note that you can replace the #v3.x.x by another branch such as #master or a tag such as #v3.0.0, #v3.? or #v3.0.?.
-
-### Update
-
-To update a version that is already in your image:
-
-1. Save your own changes to Chanel.
-2. Select the repository of Chanel in Iceberg. If it is on a branch, pull. If it is on a tag, fetch.
-3. Execute this script:
-
-```Smalltalk
-    2 timesRepeat: [
-    	Metacello new
-    		githubUser: 'jecisc' project: 'Chanel' commitish: 'master' path: 'src';
-    		baseline: 'Chanel';
-    		get;
-    		load ]
-```
-
-The first load brings the new code, and the second one the packages that were added to Chanel. If Pharo asks what to do with unsaved changes, choose `Load`.
-
-You can replace `master` by the tag of a release, but not by `v3.x.x`: Iceberg does not move a tag that it already has.
-
-If the cleaners fail after another way to update, such as a pull alone, the same steps repair them.
 
 ## Quick start
 

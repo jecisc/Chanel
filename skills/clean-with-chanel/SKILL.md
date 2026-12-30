@@ -43,7 +43,7 @@ Run the groups in this order, because some prepare the next ones:
 | `tests` | Assertions, names of the test classes |
 | `conditionals` | Returns, assignments and useless branches in conditionals |
 | `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
-| `deadCode` | Unread temporaries, unused nodes, duplicated methods |
+| `deadCode` | Unread temporaries, unused nodes, duplicated methods, unused variables |
 
 After each group, follow step 3 and run the tests. Then the group is ready for a commit: propose it to the user.
 
@@ -64,10 +64,23 @@ When there are changes to check, the report ends with the path of a file with th
 | the node can be a tag, or have an effect | The literal marks the method, or its evaluation does something |
 | the removed method has a comment | The comment says something that the superclass or the trait does not |
 
-Two parts of the report need your decision too:
+For a **removed variable**, look for its name in the repository, and ask the user if other projects or saved objects can need it. If it is needed, add it back to the class and protect it, so that the next cleaning keeps it:
+
+```smalltalk
+initialize
+
+	<ignoreUnusedVariables: #( instanceVariable )>
+	<ignoreUnusedClassVariables: #( SharedVariable )>
+	super initialize
+```
+
+For a class-instance variable, put `ignoreUnusedVariables:` in a method of the class side.
+
+These parts of the report need your decision too:
 
 - **Renamed test class**: replace its old name in the strings and in the files of the repository, such as the CI.
 - **Overrides of methods outside of the packages**: move them to the protocol of the method they override, unless the project has a protocol that fits better.
+- **Unused variables, not removed because a literal has their name**: look at how the literal is used. If the variable is used by name, protect it with the pragma. Otherwise, remove it.
 
 The reasons behind each rule are in the [documentation of the cleaners](https://github.com/jecisc/Chanel/blob/master/resources/doc/documentation.md).
 

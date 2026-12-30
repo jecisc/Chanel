@@ -153,6 +153,15 @@ ChanelReportTest >> testRemovedMethodWithoutCommentIsNotToCheck [
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testRemovedVariableIsToCheck [
+
+	class addInstVarNamed: 'unusedVariable'.
+	class compile: 'items ^ 1' classified: 'accessing'.
+
+	self assert: ((self runGroup: #deadCode) contents includesSubstring: 'the removed variable can be needed by another project or by saved objects: ' , class name , '.unusedVariable')
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testRenamedTestClassIsNamed [
 	"The name of the class is not a symbol in my code, because the renaming would change it here too."
 
@@ -182,6 +191,15 @@ ChanelReportTest >> testUnreadTemporaryIsToCheckOnlyInTests [
 	testClass compile: 'testToCheck | temporary | temporary := self foo. self assert: true' classified: 'tests'.
 
 	self assertNamesToCheck: { 'ChanelReportFakeTest>>#testToCheck' } in: (self runGroup: #deadCode)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testUnusedVariableNamedInLiteralIsListed [
+
+	class addInstVarNamed: 'unusedVariable'.
+	class compile: 'items ^ #( unusedVariable )' classified: 'accessing'.
+
+	self assert: ((self runGroup: #deadCode) contents includesSubstring: 'Unused variables, not removed because a literal has their name: ' , class name , '.unusedVariable')
 ]
 
 { #category : 'tests' }

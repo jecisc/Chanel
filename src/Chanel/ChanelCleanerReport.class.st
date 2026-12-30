@@ -8,6 +8,7 @@ I hold the changes that one cleaner made during a `ChanelReport`, and I write th
 - **cleaner** (`Class`): the subclass of `ChanelAbstractCleaner` that ran.
 - **changes** (`Collection of ChanelMethodChange`): the methods it changed or removed, sorted by name.
 - **removedClassNames** (`Collection of Symbol`): the names of the classes that do not exist anymore because the cleaner renamed them.
+- **removedVariableNames** (`Collection of String`): the variables it removed, such as `Chanel.packages`.
 "
 Class {
 	#name : 'ChanelCleanerReport',
@@ -15,7 +16,8 @@ Class {
 	#instVars : [
 		'cleaner',
 		'changes',
-		'removedClassNames'
+		'removedClassNames',
+		'removedVariableNames'
 	],
 	#category : 'Chanel-Report',
 	#package : 'Chanel',
@@ -56,8 +58,8 @@ ChanelCleanerReport >> cleaner: aCleanerClass [
 ChanelCleanerReport >> contentsOn: aStream [
 
 	| changesByReason |
-	changes ifEmpty: [ ^ self ].
-	aStream << cleaner name << ': ' << changes size printString << ' changed'.
+	self hasChanges ifFalse: [ ^ self ].
+	aStream << cleaner name << ': ' << self numberOfChanges printString << ' changed'.
 	aStream lf.
 	cleaner describe: self on: aStream.
 	changesByReason := self changesToCheck groupedBy: #reasonToCheck.
@@ -68,12 +70,25 @@ ChanelCleanerReport >> contentsOn: aStream [
 			aStream lf ]
 ]
 
+{ #category : 'accessing' }
+ChanelCleanerReport >> hasChanges [
+
+	^ self numberOfChanges > 0
+]
+
 { #category : 'initialization' }
 ChanelCleanerReport >> initialize [
 
 	super initialize.
 	changes := #(  ).
-	removedClassNames := #(  )
+	removedClassNames := #(  ).
+	removedVariableNames := #(  )
+]
+
+{ #category : 'accessing' }
+ChanelCleanerReport >> numberOfChanges [
+
+	^ changes size + removedVariableNames size
 ]
 
 { #category : 'accessing' }
@@ -86,4 +101,16 @@ ChanelCleanerReport >> removedClassNames [
 ChanelCleanerReport >> removedClassNames: aCollectionOfNames [
 
 	removedClassNames := aCollectionOfNames
+]
+
+{ #category : 'accessing' }
+ChanelCleanerReport >> removedVariableNames [
+
+	^ removedVariableNames
+]
+
+{ #category : 'accessing' }
+ChanelCleanerReport >> removedVariableNames: aCollectionOfNames [
+
+	removedVariableNames := aCollectionOfNames
 ]
