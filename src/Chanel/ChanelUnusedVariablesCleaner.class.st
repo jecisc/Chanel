@@ -96,11 +96,11 @@ ChanelUnusedVariablesCleaner >> isNamedInLiteral: aVariable [
 
 { #category : 'accessing' }
 ChanelUnusedVariablesCleaner >> namesInLiterals [
-	"I am computed only if there is an unused variable, because I need the AST of all the methods."
+	"I am computed only if there is an unused variable, because I need the AST of all the methods. The ignored methods can also use a variable by its name."
 
 	^ namesInLiterals ifNil: [
 			  namesInLiterals := Set new.
-			  self configuration localMethods do: [ :method |
+			  self configuration allLocalMethods do: [ :method |
 					  (self nodesToSearchIn: method ast)
 						  select: [ :node | node isLiteralNode and: [ node value isString ] ]
 						  thenDo: [ :node | namesInLiterals add: node value asString ] ].

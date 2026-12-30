@@ -33,6 +33,7 @@ Internal Representation and Key Implementation Points.
     Instance Variables
 	packages:		<aCollection>		List of packages to clean.
 	minimalPharoVersion:		<aNumber>		The oldest Pharo version on which the cleaned code has to work. It is infinite when the user does not give it. The cleaners that need a newer version do not run.
+	currentCleaner:		<aCleanerClass>		The cleaner that runs. It is needed to know which methods to ignore.
 
     Shared Variables
 	Logger:		<aTinyLogger>		Logs the changes in the standard output and in the file Chanel.log. It is created the first time it is needed.
@@ -43,7 +44,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'packages',
-		'minimalPharoVersion'
+		'minimalPharoVersion',
+		'currentCleaner'
 	],
 	#classVars : [
 		'Logger'
@@ -177,6 +179,13 @@ Chanel class >> worldMenuOn: aBuilder [
 				icon: self perfumeLogo ]
 ]
 
+{ #category : 'accessing' }
+Chanel >> allLocalMethods [
+	"Return the methods of the packages, including the ones that the current cleaner has to ignore."
+
+	^ (packages flatCollect: #methods) reject: #isFromTrait
+]
+
 { #category : 'cleaning' }
 Chanel >> cleanUsing: cleaners [
 
@@ -195,7 +204,7 @@ Chanel >> cleanWithSelectedCleaners: cleaners [
 												bar
 													value: index;
 													title: '(' , index asString , '/' , cleaners size asString , ') Running ' , cleaner printString.
-												self execute: [ (cleaner configuration: self) clean ] recordedAs: 'Running ' , cleaner printString ] ] asJob
+												self run: cleaner ] ] asJob
 									title: 'Running Chanel';
 									min: 1;
 									max: cleaners size;
@@ -215,7 +224,9 @@ Chanel >> definedTestCases [
 
 { #category : 'accessing' }
 Chanel >> localMethods [
-	^ (packages flatCollect: #methods) reject: #isFromTrait
+	"Return the methods of the packages that the current cleaner can clean."
+
+	^ self allLocalMethods reject: [ :method | method isIgnoredByCleaner: currentCleaner ]
 ]
 
 { #category : 'accessing' }
@@ -249,4 +260,11 @@ Chanel >> packages [
 { #category : 'accessing' }
 Chanel >> packages: anObject [
 	packages := anObject
+]
+
+{ #category : 'cleaning' }
+Chanel >> run: aCleaner [
+
+	currentCleaner := aCleaner.
+	self execute: [ (aCleaner configuration: self) clean ] recordedAs: 'Running ' , aCleaner printString
 ]

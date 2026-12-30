@@ -65,6 +65,16 @@ When there are changes to check, the report ends with the path of a file with th
 | the node can be a tag, or have an effect | The literal marks the method, or its evaluation does something |
 | the removed method has a comment | The comment says something that the superclass or the trait does not |
 
+When you put code back in a method that still exists, protect the method, so that the next cleaning keeps it. Name only the cleaner of the change, because `<ignoreChanel>` stops all of them:
+
+```smalltalk
+testUnreadTemporary
+
+	<ignoreChanelCleaners: #( ChanelUnreadTemporaryCleaner )>
+	| temporary |
+	temporary := 1
+```
+
 For a **removed variable**, look for its name in the repository, and ask the user if other projects or saved objects can need it. If it is needed, add it back to the class and protect it, so that the next cleaning keeps it:
 
 ```smalltalk
