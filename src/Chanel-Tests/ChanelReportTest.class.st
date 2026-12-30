@@ -1,0 +1,206 @@
+Class {
+	#name : 'ChanelReportTest',
+	#superclass : 'ChanelAbstractCleanerTest',
+	#category : 'Chanel-Tests-Report',
+	#package : 'Chanel-Tests',
+	#tag : 'Report'
+}
+
+{ #category : 'helpers' }
+ChanelReportTest >> assertNamesToCheck: aCollectionOfNames in: aReport [
+
+	self assert: (aReport changesToCheck collect: #name as: Array) equals: aCollectionOfNames
+]
+
+{ #category : 'helpers' }
+ChanelReportTest >> runGroup: aSymbol [
+
+	^ ChanelReport new
+		  packages: { package };
+		  group: aSymbol;
+		  minimalPharoVersion: Float infinity;
+		  run;
+		  yourself
+]
+
+{ #category : 'running' }
+ChanelReportTest >> setUp [
+
+	super setUp.
+	class := self createDefaultClass
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testAliasUnknownFromAClassOfThePackageIsToCheck [
+
+	class compile: 'isEmpty ^ true' classified: 'testing'.
+	class compile: 'toCheck ^ self items notEmpty' classified: 'accessing'.
+	(class canUnderstand: #isNotEmpty) ifTrue: [ ^ self skip ].
+
+	self assertNamesToCheck: { (class name , '>>#toCheck') } in: (self runGroup: #expressions)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testAliasWithoutPartialClassIsNotToCheck [
+
+	| report |
+	class compile: 'toCheck ^ self items notEmpty' classified: 'accessing'.
+
+	report := self runGroup: #expressions.
+
+	self assertEmpty: report changesToCheck.
+	self assert: (report contents includesSubstring: 'ChanelMethodAliasesCleaner: 1 changed')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testChangeToCheckKeepsTheCodeBeforeAllTheCleaners [
+
+	| change report |
+	class
+		compile: 'toCheck
+	| temporary |
+	temporary := #tag.
+	^ 1'
+		classified: 'accessing'.
+
+	report := self runGroup: #deadCode.
+
+	self assertNamesToCheck: { (class name , '>>#toCheck') } in: report.
+	change := report changesToCheck first.
+	self assert: (change oldState sourceCode includesSubstring: 'temporary := #tag').
+	self deny: (change newState sourceCode includesSubstring: '#tag').
+	self assert: (report contentsOfChangesToCheck includesSubstring: '--- becomes')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testClassifiedMethodsAreNamed [
+
+	class compile: 'asItems ^ 1'.
+
+	self assert: ((self runGroup: #protocols) contents includesSubstring: class name , '>>#asItems -> converting')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNegatedComparisonIsToCheck [
+
+	class compile: 'toCheck ^ (self items < 3) not' classified: 'accessing'.
+
+	self assertNamesToCheck: { (class name , '>>#toCheck') } in: (self runGroup: #expressions)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNothingToChange [
+
+	class compile: 'items ^ 1' classified: 'accessing'.
+
+	self assert: (self runGroup: #deadCode) contents equals: 'Nothing to change' , String lf
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testOverridesOfMethodsOutsideOfThePackagesAreListed [
+
+	class compile: 'printOn: aStream aStream << ''fake''' classified: 'accessing'.
+
+	self assert: ((self runGroup: #protocols) contents includesSubstring: '[printing] <- ' , class name , ' [accessing]')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testProtocolsOfOverridesAreGroupedByOverriddenMethod [
+
+	| subclass |
+	subclass := self createSubclassOf: class named: (self defaultClassName , 'Subclass') asSymbol.
+	class compile: 'items ^ 1' classified: 'reference'.
+	subclass compile: 'items ^ nil' classified: 'accessing'.
+
+	self assert: ((self runGroup: #protocols) contents includesSubstring: class name , '>>#items [reference] <- accessing (1)')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testReceiverEvaluatedTwiceIsToCheck [
+
+	class compile: 'toCheck ^ self items next ifNotNil: [ self items next ]' classified: 'accessing'.
+
+	self assertNamesToCheck: { (class name , '>>#toCheck') } in: (self runGroup: #conditionals)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testRemovedMethodWithACommentIsToCheck [
+
+	| report |
+	class
+		compile: 'printOn: aStream
+	"This comment would be lost"
+
+	super printOn: aStream'
+		classified: 'printing'.
+
+	report := self runGroup: #deadCode.
+
+	self assertNamesToCheck: { (class name , '>>#printOn:') } in: report.
+	self assert: report changesToCheck first isRemoval
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testRemovedMethodWithoutCommentIsNotToCheck [
+
+	| report |
+	class compile: 'printOn: aStream super printOn: aStream' classified: 'printing'.
+
+	report := self runGroup: #deadCode.
+
+	self assertEmpty: report changesToCheck.
+	self assert: (report contents includesSubstring: '1 changed')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testRenamedTestClassIsNamed [
+	"The name of the class is not a symbol in my code, because the renaming would change it here too."
+
+	| testClass |
+	testClass := self createTestCaseNamed: 'ChanelReportFakeTests' asSymbol.
+	testClass compile: 'testOne self assert: true' classified: 'tests'.
+
+	self assert: ((self runGroup: #tests) contents includesSubstring: 'renamed ChanelReportFakeTests')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testUnknownGroupIsRefused [
+
+	self
+		should: [ ChanelReport new group: #unknown ]
+		raise: Error
+		whoseDescriptionIncludes: 'The groups are: protocols'
+		description: 'The error should name the groups'
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testUnreadTemporaryIsToCheckOnlyInTests [
+
+	| testClass |
+	class compile: 'notToCheck | temporary | temporary := self foo. ^ 1' classified: 'accessing'.
+	testClass := self createTestCaseNamed: #ChanelReportFakeTest.
+	testClass compile: 'testToCheck | temporary | temporary := self foo. self assert: true' classified: 'tests'.
+
+	self assertNamesToCheck: { 'ChanelReportFakeTest>>#testToCheck' } in: (self runGroup: #deadCode)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testWriteChangesToCheck [
+
+	| report |
+	class compile: 'toCheck #tag. ^ 1' classified: 'accessing'.
+
+	report := Chanel perfume: { package } group: #deadCode forPharo: Float infinity.
+
+	[
+		self assert: report file contents equals: report contentsOfChangesToCheck.
+		self assert: (report contents includesSubstring: report file fullName) ] ensure: [ report file ensureDelete ]
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testWriteNoFileWithoutChangeToCheck [
+
+	class compile: 'items ^ 1' classified: 'accessing'.
+
+	self assert: (Chanel perfume: { package } group: #deadCode forPharo: Float infinity) file isNil
+]

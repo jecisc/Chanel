@@ -12,6 +12,12 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelRemoveAssigmentWithoutEffectCleaner class >> group [
+
+	^ #conditionals
+]
+
+{ #category : 'accessing' }
 ChanelRemoveAssigmentWithoutEffectCleaner class >> requirements [
 	^ { ChanelCutConditionalBranchesCleaner }
 ]

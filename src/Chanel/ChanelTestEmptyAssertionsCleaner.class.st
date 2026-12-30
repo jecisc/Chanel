@@ -13,6 +13,12 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'accessing' }
+ChanelTestEmptyAssertionsCleaner class >> group [
+
+	^ #tests
+]
+
 { #category : 'testing' }
 ChanelTestEmptyAssertionsCleaner class >> isAvailableForPharo: anInteger [
 	^ anInteger >= 8

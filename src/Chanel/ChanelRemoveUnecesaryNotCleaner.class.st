@@ -12,6 +12,24 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelRemoveUnecesaryNotCleaner class >> group [
+
+	^ #expressions
+]
+
+{ #category : 'reporting' }
+ChanelRemoveUnecesaryNotCleaner class >> reasonToCheck: aMethodChange in: aReport [
+	"`(a < b) not` returns true if one of the numbers is `Float nan`, and `a >= b` returns false."
+
+	| hasNegatedComparison |
+	hasNegatedComparison := aMethodChange oldState messages anySatisfy: [ :message |
+		                        message selector = #not and: [ message receiver isMessage and: [ #( #< #'<=' #> #'>=' ) includes: message receiver selector ] ] ].
+	^ hasNegatedComparison
+		  ifTrue: [ 'the comparison can receive Float nan' ]
+		  ifFalse: [ aReport reasonToCheckMessagesOnEmptinessIn: aMethodChange ]
+]
+
+{ #category : 'accessing' }
 ChanelRemoveUnecesaryNotCleaner class >> requirements [
 	^ { ChanelMethodAliasesCleaner }
 ]

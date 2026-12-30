@@ -13,6 +13,26 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'reporting' }
+ChanelEmptyConditionalSimplifierCleaner class >> describeWorkLeftIn: aReport on: aStream [
+
+	aReport partialCollectionClasses ifNotEmpty: [ :classes |
+			aStream << 'Classes that do not understand all of ' << (', ' join: aReport messagesOnEmptiness) << ': ' << (', ' join: (classes collect: #name) asArray sorted).
+			aStream lf ]
+]
+
+{ #category : 'accessing' }
+ChanelEmptyConditionalSimplifierCleaner class >> group [
+
+	^ #expressions
+]
+
+{ #category : 'reporting' }
+ChanelEmptyConditionalSimplifierCleaner class >> reasonToCheck: aMethodChange in: aReport [
+
+	^ aReport reasonToCheckMessagesOnEmptinessIn: aMethodChange
+]
+
 { #category : 'accessing' }
 ChanelEmptyConditionalSimplifierCleaner class >> requirements [
 	^ { ChanelMethodAliasesCleaner . ChanelRemoveUnecesaryNotCleaner }

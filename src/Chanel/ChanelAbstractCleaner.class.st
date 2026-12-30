@@ -11,6 +11,9 @@ I am configured with an instance of Chanel to get the elements to clean.
 You can find the full list of cleaners running `ChanelAbstractCleaner cleaners`, and the ones running when the user does not select them with `ChanelAbstractCleaner defaultCleaners`. 
 Override #isEnabledByDefault on the class side to exclude a cleaner from the default ones.
 
+A default cleaner has to override #group on the class side, so that `Chanel class>>#perfume:group:forPharo:` runs it. 
+If some of its changes can alter the behavior of the code, override #reasonToCheck:in: on the class side to list them in the `ChanelReport`.
+
 Public API and Key Messages
 --------------------
 
@@ -52,6 +55,40 @@ ChanelAbstractCleaner class >> defaultCleaners [
 	^ self cleaners select: #isEnabledByDefault
 ]
 
+{ #category : 'instance creation' }
+ChanelAbstractCleaner class >> defaultCleanersOfGroup: aSymbol [
+
+	^ self defaultCleaners select: [ :cleaner | cleaner group = aSymbol ]
+]
+
+{ #category : 'reporting' }
+ChanelAbstractCleaner class >> describe: aCleanerReport on: aStream [
+	"Override me to add details on the changes to the report. Write one line for each detail."
+
+	
+]
+
+{ #category : 'reporting' }
+ChanelAbstractCleaner class >> describeWorkLeftIn: aReport on: aStream [
+	"Override me to list what the user has to decide even if the cleaner changed nothing. Write one line for each item."
+
+	
+]
+
+{ #category : 'accessing' }
+ChanelAbstractCleaner class >> group [
+	"Return the group of `ChanelAbstractCleaner groups` in which the cleaner runs, or nil if it runs only when the user selects it."
+
+	^ nil
+]
+
+{ #category : 'accessing' }
+ChanelAbstractCleaner class >> groups [
+	"Return the groups in the order to run them because some prepare the next ones."
+
+	^ #( protocols expressions tests conditionals initialization deadCode )
+]
+
 { #category : 'testing' }
 ChanelAbstractCleaner class >> isAbstract [
 	^ self = ChanelAbstractCleaner
@@ -74,6 +111,21 @@ ChanelAbstractCleaner class >> model [
   self flag: #pharo10.
 
   "This is because in P9 and before AITopologicalSorting class>>#sort:followingIncomingProperty: was returning nodes and now is returning the elements. Thus we keep that for compatibility until P10 is the latest version supported."^self
+]
+
+{ #category : 'reporting' }
+ChanelAbstractCleaner class >> reasonToCheck: aMethodChange in: aReport [
+	"Return why the change can alter the behavior of the code, or nil if the user does not need to check it."
+
+	^ nil
+]
+
+{ #category : 'reporting' }
+ChanelAbstractCleaner class >> reasonToCheckRemoval: aMethodChange [
+
+	^ (aMethodChange isRemoval and: [ aMethodChange oldState hasComment ])
+		  ifTrue: [ 'the removed method has a comment' ]
+		  ifFalse: [ nil ]
 ]
 
 { #category : 'accessing' }

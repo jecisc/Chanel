@@ -11,6 +11,12 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'accessing' }
+ChanelExtractReturnFromAllBranchesCleaner class >> group [
+
+	^ #conditionals
+]
+
 { #category : 'testing' }
 ChanelExtractReturnFromAllBranchesCleaner >> canExtractReturnFrom: aNode [
 

@@ -11,6 +11,18 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'accessing' }
+ChanelDuplicatedMethodFromTraitCleaner class >> group [
+
+	^ #deadCode
+]
+
+{ #category : 'reporting' }
+ChanelDuplicatedMethodFromTraitCleaner class >> reasonToCheck: aMethodChange in: aReport [
+
+	^ self reasonToCheckRemoval: aMethodChange
+]
+
 { #category : 'cleaning' }
 ChanelDuplicatedMethodFromTraitCleaner >> clean [
 

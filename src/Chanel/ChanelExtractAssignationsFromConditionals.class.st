@@ -11,6 +11,12 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'accessing' }
+ChanelExtractAssignationsFromConditionals class >> group [
+
+	^ #conditionals
+]
+
 { #category : 'testing' }
 ChanelExtractAssignationsFromConditionals >> canExtractAssignationFrom: aNode [
 

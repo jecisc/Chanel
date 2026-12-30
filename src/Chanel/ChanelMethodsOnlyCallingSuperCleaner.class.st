@@ -12,6 +12,18 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelMethodsOnlyCallingSuperCleaner class >> group [
+
+	^ #deadCode
+]
+
+{ #category : 'reporting' }
+ChanelMethodsOnlyCallingSuperCleaner class >> reasonToCheck: aMethodChange in: aReport [
+
+	^ self reasonToCheckRemoval: aMethodChange
+]
+
+{ #category : 'accessing' }
 ChanelMethodsOnlyCallingSuperCleaner class >> requirements [
 	^ { ChanelRemoveUnusedNodesFromASTCleaner. ChanelNilAssignationInInitializeCleaner . ChanelRemoveAssigmentWithoutEffectCleaner }
 ]

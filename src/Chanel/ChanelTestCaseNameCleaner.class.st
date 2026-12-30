@@ -11,6 +11,20 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'reporting' }
+ChanelTestCaseNameCleaner class >> describe: aCleanerReport on: aStream [
+
+	aCleanerReport removedClassNames do: [ :className |
+			aStream << '	renamed ' << className << ': look for this name in strings and in the files of the repository'.
+			aStream lf ]
+]
+
+{ #category : 'accessing' }
+ChanelTestCaseNameCleaner class >> group [
+
+	^ #tests
+]
+
 { #category : 'cleaning' }
 ChanelTestCaseNameCleaner >> clean [
 
