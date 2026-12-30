@@ -147,6 +147,7 @@ Abstract methods not implemented (1): MyNode>>#accept:
 | Classes without comment | All the classes and traits, except the test classes |
 | Packages without comment | The packages whose manifest has no comment |
 | Classes at the root of their package | The classes without a package tag, except the baselines |
+| Methods beginning with is or has outside of the protocol testing | The methods such as `#isEmpty` or `#hasChildren` that return a value, with their protocol. The private methods, the extensions, and the overrides in the protocol of the method they override are not listed |
 | Classes not marked abstract | The classes that have abstract methods, and that define one of them or have subclasses, but whose `#isAbstract` returns false |
 | Abstract methods not implemented | The abstract methods that a class without subclasses inherits and does not implement |
 | Abstract methods not declared | The methods that all the direct subclasses of a class implement (two or more), but that the class does not understand |
