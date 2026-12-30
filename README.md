@@ -26,7 +26,7 @@ To install the project in your Pharo image execute:
 
 ```Smalltalk
     Metacello new
-    	githubUser: 'jecisc' project: 'Chanel' commitish: 'v2.x.x' path: 'src';
+    	githubUser: 'jecisc' project: 'Chanel' commitish: 'v3.x.x' path: 'src';
     	baseline: 'Chanel';
     	load
 ```
@@ -36,10 +36,10 @@ To add it to your baseline:
 ```Smalltalk
     spec
     	baseline: 'Chanel'
-    	with: [ spec repository: 'github://jecisc/Chanel:v2.x.x/src' ]
+    	with: [ spec repository: 'github://jecisc/Chanel:v3.x.x/src' ]
 ```
 
-Note that you can replace the #v2.x.x by another branch such as #master or a tag such as #v2.0.0, #v2.? or #v2.0.?.
+Note that you can replace the #v3.x.x by another branch such as #master or a tag such as #v3.0.0, #v3.? or #v3.0.?.
 
 ### Update
 
@@ -60,7 +60,7 @@ To update a version that is already in your image:
 
 The first load brings the new code, and the second one the packages that were added to Chanel. If Pharo asks what to do with unsaved changes, choose `Load`.
 
-You can replace `master` by the tag of a release, but not by `v2.x.x`: Iceberg does not move a tag that it already has.
+You can replace `master` by the tag of a release, but not by `v3.x.x`: Iceberg does not move a tag that it already has.
 
 If the cleaners fail after another way to update, such as a pull alone, the same steps repair them.
 
