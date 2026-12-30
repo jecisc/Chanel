@@ -15,6 +15,7 @@ Chanel is a code cleaner for Pharo.
 - [Chanel ](#chanel-)
 	- [Installation](#installation)
 	- [Quick start](#quick-start)
+	- [Clean a project with an AI agent](#clean-a-project-with-an-ai-agent)
 	- [Documentation](#documentation)
 	- [Version management](#version-management)
 	- [Smalltalk versions compatibility](#smalltalk-versions-compatibility)
@@ -100,6 +101,14 @@ Chanel perfume: packages using: { ChanelTestEqualityCleaner . ChanelProtocolsCl
 > **WARNING**: Some cleaning are making sense in most cases but might cause troubles in some edge cases. Please, read the documentation to see the list of possible problems it might introduce.
 >
 > *Chanel* changes the code of the image directly. Commit your changes before you run it, and read the diff before you commit the cleanings.
+
+## Clean a project with an AI agent
+
+The skill [clean-with-chanel](skills/clean-with-chanel/SKILL.md) explains to an AI agent how to clean a project with *Chanel*. The agent runs the cleaners by groups, checks the changes that can alter the behavior of your code, and gives you a report.
+
+To install it, copy the folder `skills/clean-with-chanel` to the skills folder of your agent, such as `~/.claude/skills` for Claude Code. The agent needs a way to run code in your Pharo image, such as an MCP server for Pharo or the command line.
+
+Then ask for example: "Clean the packages of MyProject with Chanel".
 
 ## Documentation
 
