@@ -13,7 +13,7 @@ ChanelMethodRewriterCleanerTest class >> isAbstract [
 	^ self = ChanelMethodRewriterCleanerTest
 ]
 
-{ #category : 'tests' }
+{ #category : 'helpers' }
 ChanelMethodRewriterCleanerTest >> assertReplacementWasDoneIn: trait [
 	self assert: (trait >> self selector) sourceCode equals: (self methodBodyFor: self replacementPair value).
 
@@ -35,7 +35,7 @@ ChanelMethodRewriterCleanerTest >> deny: original isRewrittenForPharo: anInteger
 	self assert: class >> self selector identicalTo: oldMethod
 ]
 
-{ #category : 'tests' }
+{ #category : 'helpers' }
 ChanelMethodRewriterCleanerTest >> denyReplacementWasDoneIn: trait [
 	self assert: (trait >> self selector) sourceCode equals: (self methodBodyFor: self replacementPair key).
 

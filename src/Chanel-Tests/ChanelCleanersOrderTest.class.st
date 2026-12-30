@@ -5,7 +5,7 @@ Class {
 	#package : 'Chanel-Tests'
 }
 
-{ #category : 'tests' }
+{ #category : 'helpers' }
 ChanelCleanersOrderTest >> assert: original isRewrittenAs: expected using: cleaners [
 	class compile: (self methodBodyFor: original).
 

@@ -36,26 +36,26 @@ Class {
 	#package : 'Chanel'
 }
 
-{ #category : 'instance creation' }
+{ #category : 'accessing' }
 ChanelAbstractCleaner class >> cleaners [
 	^ self allSubclasses reject: #isAbstract
 ]
 
-{ #category : 'accessing' }
+{ #category : 'instance creation' }
 ChanelAbstractCleaner class >> configuration: aChanel [
 	^ self new
 		configuration: aChanel;
 		yourself
 ]
 
-{ #category : 'instance creation' }
+{ #category : 'accessing' }
 ChanelAbstractCleaner class >> defaultCleaners [
 	"Return the cleaners to run when the user does not select them."
 
 	^ self cleaners select: #isEnabledByDefault
 ]
 
-{ #category : 'instance creation' }
+{ #category : 'accessing' }
 ChanelAbstractCleaner class >> defaultCleanersOfGroup: aSymbol [
 
 	^ self defaultCleaners select: [ :cleaner | cleaner group = aSymbol ]
