@@ -1,5 +1,5 @@
 "
-A ChanelConditionalSimplifierCleanerTest is a test class for testing the behavior of ChanelConditionalSimplifierCleaner
+A ChanelNilConditionalSimplifierCleanerTest is a test class for testing the behavior of ChanelNilConditionalSimplifierCleaner
 "
 Class {
 	#name : 'ChanelNilConditionalSimplifierCleanerTest',
