@@ -7,6 +7,7 @@ This page will list the cleanings produced by Chanel and explain the possible ca
   * [Default cleaners](#default-cleaners)
   * [What to know before a cleaning](#what-to-know-before-a-cleaning)
   * [Clean by groups and get a report](#clean-by-groups-and-get-a-report)
+  * [List the manual checks](#list-the-manual-checks)
   * [Logging changes](#logging-changes)
   * [Cleaners descriptions](#cleaners-descriptions)
     + [Tests equality](#tests-equality)
@@ -123,6 +124,36 @@ Run the groups in this order, because some prepare the next ones. `ChanelAbstrac
 | `deadCode` | Unread temporaries, unused nodes, duplicated methods, unused variables |
 
 If you write a default cleaner, override `#group` on its class side. Override also `#reasonToCheck:in:` if some of its changes can alter the behavior.
+
+## List the manual checks
+
+Some problems need a decision that *Chanel* cannot take. For example, it cannot know what the comment of a class should say. `ChanelManualChecks` lists them and changes nothing:
+
+```Smalltalk
+(ChanelManualChecks on: packages) contents.
+```
+
+For example:
+
+```
+Classes without comment (1): MyScanner
+Classes at the root of their package (2): MyParser, MyScanner
+Abstract methods not implemented (1): MyNode>>#accept:
+```
+
+| Check | What it lists |
+|---|---|
+| Classes without comment | All the classes and traits, except the test classes |
+| Packages without comment | The packages whose manifest has no comment |
+| Classes at the root of their package | The classes without a package tag, except the baselines |
+| Classes not marked abstract | The classes that have abstract methods, and that define one of them or have subclasses, but whose `#isAbstract` returns false |
+| Abstract methods not implemented | The abstract methods that a class without subclasses inherits and does not implement |
+| Abstract methods not declared | The methods that all the direct subclasses of a class implement (two or more), but that the class does not understand |
+| Variables used only by accessors without senders | The variables that only their own accessors use, when nothing in the image sends these accessors. Another project can still use them |
+
+A result is not always a problem. For example, an abstract class of a framework can have no subclass in the project.
+
+This class is in the package `Chanel-Tooling`, which holds what helps tools to use *Chanel*, such as the skills of AI agents. Load it with the group `Tooling` of the baseline. The group `Core` does not have it.
 
 ## Logging changes
 

@@ -40,6 +40,14 @@ To add it to your baseline:
     	with: [ spec repository: 'github://jecisc/Chanel:v3.x.x/src' ]
 ```
 
+By default, this loads everything. To load only a part of Chanel, use a group of the baseline, for example `load: 'Core'`:
+
+| Group | What it loads |
+|---|---|
+| `Core` | The cleaners and their reports, without the tests |
+| `Tooling` | `Core` and what helps tools such as the skills of AI agents, without the tests |
+| `Tests` | All the tests, and what they need |
+
 Note that you can replace the #v3.x.x by another branch such as #master or a tag such as #v3.0.0, #v3.? or #v3.0.?.
 
 ## Quick start
