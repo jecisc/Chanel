@@ -11,6 +11,20 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'reporting' }
+ChanelClassifyUnclassifiedMethodsCleaner class >> describe: aCleanerReport on: aStream [
+
+	aCleanerReport changes do: [ :change |
+			aStream << '	' << change name << ' -> ' << change newState protocolName.
+			aStream lf ]
+]
+
+{ #category : 'accessing' }
+ChanelClassifyUnclassifiedMethodsCleaner class >> group [
+
+	^ #protocols
+]
+
 { #category : 'accessing' }
 ChanelClassifyUnclassifiedMethodsCleaner class >> requirements [
 	^ { ChanelProtocolsCleaner }

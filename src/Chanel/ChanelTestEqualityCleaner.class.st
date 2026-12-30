@@ -38,6 +38,12 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelTestEqualityCleaner class >> group [
+
+	^ #tests
+]
+
+{ #category : 'accessing' }
 ChanelTestEqualityCleaner class >> requirements [
 	^ { ChanelRemoveUnecesaryNotCleaner }
 ]

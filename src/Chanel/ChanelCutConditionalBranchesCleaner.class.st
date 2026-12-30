@@ -12,6 +12,25 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelCutConditionalBranchesCleaner class >> group [
+
+	^ #conditionals
+]
+
+{ #category : 'reporting' }
+ChanelCutConditionalBranchesCleaner class >> reasonToCheck: aMethodChange in: aReport [
+	"The receiver can be repeated in a branch, such as in `stream next ifNotNil: [ stream next ]`."
+
+	| evaluatesReceiverTwice |
+	evaluatesReceiverTwice := aMethodChange oldState messages anySatisfy: [ :message |
+		                          message receiver isMessage and: [
+			                          (message selector beginsWith: 'if') and: [ message arguments anySatisfy: [ :argument | argument allChildren includes: message receiver ] ] ] ].
+	^ evaluatesReceiverTwice
+		  ifTrue: [ 'the receiver was evaluated twice, it can have side effects' ]
+		  ifFalse: [ nil ]
+]
+
+{ #category : 'accessing' }
 ChanelCutConditionalBranchesCleaner class >> requirements [
 	^ { ChanelExtractAssignationsFromConditionals . ChanelExtractReturnFromAllBranchesCleaner . ChanelNilConditionalSimplifierCleaner . ChanelEmptyConditionalSimplifierCleaner }
 ]

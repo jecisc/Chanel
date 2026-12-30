@@ -31,6 +31,12 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelNilConditionalSimplifierCleaner class >> group [
+
+	^ #expressions
+]
+
+{ #category : 'accessing' }
 ChanelNilConditionalSimplifierCleaner class >> requirements [
 	^ { ChanelMethodAliasesCleaner . ChanelRemoveUnecesaryNotCleaner . ChanelNilEqualitySimplifierCleaner }
 ]

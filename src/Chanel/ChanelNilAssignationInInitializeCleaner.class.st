@@ -12,6 +12,18 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'accessing' }
+ChanelNilAssignationInInitializeCleaner class >> group [
+
+	^ #initialization
+]
+
+{ #category : 'reporting' }
+ChanelNilAssignationInInitializeCleaner class >> reasonToCheck: aMethodChange in: aReport [
+
+	^ '#initialize can be a reset, or nil can replace a value of the superclass'
+]
+
 { #category : 'cleaning' }
 ChanelNilAssignationInInitializeCleaner >> clean [
 	"On the class side, #initialize can be executed again to reset the class, so its nil assignations are useful."

@@ -15,6 +15,18 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'accessing' }
+ChanelEnsureSuperIsCalledCleaner class >> group [
+
+	^ #initialization
+]
+
+{ #category : 'reporting' }
+ChanelEnsureSuperIsCalledCleaner class >> reasonToCheck: aMethodChange in: aReport [
+
+	^ 'the super call can be missing on purpose'
+]
+
 { #category : 'cleaning' }
 ChanelEnsureSuperIsCalledCleaner >> clean [
 	self configuration localMethods

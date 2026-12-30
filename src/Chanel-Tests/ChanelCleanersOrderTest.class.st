@@ -131,6 +131,12 @@ ChanelCleanersOrderTest >> testCutConditionalsBeforeRemoveUselessAssignment [
 ]
 
 { #category : 'tests' }
+ChanelCleanersOrderTest >> testDefaultCleanersHaveAGroup [
+
+	ChanelAbstractCleaner defaultCleaners do: [ :cleaner | self assert: (ChanelAbstractCleaner groups includes: cleaner group) description: cleaner name , ' has no group' ]
+]
+
+{ #category : 'tests' }
 ChanelCleanersOrderTest >> testExtractReturnBeforeCutConditionals [
 	self
 		assert: 'self toto ifNil: [ ^ 1 ] ifNotNil: [ :e | ^ e ]'

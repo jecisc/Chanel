@@ -15,6 +15,18 @@ Class {
 	#package : 'Chanel'
 }
 
+{ #category : 'accessing' }
+ChanelMethodAliasesCleaner class >> group [
+
+	^ #expressions
+]
+
+{ #category : 'reporting' }
+ChanelMethodAliasesCleaner class >> reasonToCheck: aMethodChange in: aReport [
+
+	^ aReport reasonToCheckMessagesOnEmptinessIn: aMethodChange
+]
+
 { #category : 'cleaning' }
 ChanelMethodAliasesCleaner >> rewriter [
 	^ ChanelAST parseTreeRewriterClass new

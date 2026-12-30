@@ -12,6 +12,12 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelNilEqualitySimplifierCleaner class >> group [
+
+	^ #expressions
+]
+
+{ #category : 'accessing' }
 ChanelNilEqualitySimplifierCleaner class >> requirements [
 	^ { ChanelMethodAliasesCleaner }
 ]

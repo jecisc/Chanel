@@ -12,6 +12,20 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelUnreadTemporaryCleaner class >> group [
+
+	^ #deadCode
+]
+
+{ #category : 'reporting' }
+ChanelUnreadTemporaryCleaner class >> reasonToCheck: aMethodChange in: aReport [
+
+	^ aMethodChange oldState methodClass instanceSide isTestCase
+		  ifTrue: [ 'the temporary can be there on purpose in a test' ]
+		  ifFalse: [ nil ]
+]
+
+{ #category : 'accessing' }
 ChanelUnreadTemporaryCleaner class >> requirements [
 	^ { ChanelCutConditionalBranchesCleaner . ChanelNilAssignationInInitializeCleaner . ChanelRemoveAssigmentWithoutEffectCleaner }
 ]

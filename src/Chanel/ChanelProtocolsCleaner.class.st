@@ -40,6 +40,12 @@ ChanelProtocolsCleaner class >> classSideMethodsInSpecificProtocolMap [
 ]
 
 { #category : 'accessing' }
+ChanelProtocolsCleaner class >> group [
+
+	^ #protocols
+]
+
+{ #category : 'accessing' }
 ChanelProtocolsCleaner class >> methodsInSpecificProtocolMap [
 	^ MethodsInSpecificProtocolMaps
 		ifNil: [ MethodsInSpecificProtocolMaps := Dictionary new

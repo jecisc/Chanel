@@ -18,6 +18,55 @@ Class {
 	#tag : 'Cleaners'
 }
 
+{ #category : 'reporting' }
+ChanelProtocolOfOverridesCleaner class >> describe: aCleanerReport on: aStream [
+
+	| moves |
+	moves := aCleanerReport changes groupedBy: [ :change | self descriptionOf: change newState overriddenMethod ].
+	moves keys sorted do: [ :overridden |
+			| changes |
+			changes := moves at: overridden.
+			aStream << '	' << overridden << ' <- ' << (', ' join: (changes collect: [ :change | change oldState protocolName ]) asSet asArray sorted) << ' (' << changes size printString << ')'.
+			aStream lf ]
+]
+
+{ #category : 'reporting' }
+ChanelProtocolOfOverridesCleaner class >> describeWorkLeftIn: aReport on: aStream [
+	"The cleaner does not follow the protocols of methods that are not in the packages to clean, because they may not follow the conventions of the project."
+
+	| overrides |
+	overrides := aReport currentStates values select: [ :state | self isInAnotherProtocolThanItsOverriddenMethod: state notIn: aReport packages ].
+	aStream << 'Overrides of methods outside of the packages, in another protocol: ' << overrides size printString.
+	aStream lf.
+	overrides := overrides groupedBy: [ :state | self descriptionOf: state overriddenMethod ].
+	overrides keys sorted do: [ :overridden |
+			aStream << '	' << overridden << ' <- ' << (', ' join: ((overrides at: overridden) collect: [ :state | state methodClass name , ' [' , state protocolName , ']' ]) asArray sorted).
+			aStream lf ]
+]
+
+{ #category : 'reporting' }
+ChanelProtocolOfOverridesCleaner class >> descriptionOf: aMethod [
+
+	^ aMethod printString , ' [' , aMethod protocolName , ']'
+]
+
+{ #category : 'accessing' }
+ChanelProtocolOfOverridesCleaner class >> group [
+
+	^ #protocols
+]
+
+{ #category : 'reporting' }
+ChanelProtocolOfOverridesCleaner class >> isInAnotherProtocolThanItsOverriddenMethod: aMethodState notIn: aCollectionOfPackages [
+
+	| method overriddenMethod |
+	method := aMethodState method.
+	overriddenMethod := aMethodState overriddenMethod ifNil: [ ^ false ].
+	(aCollectionOfPackages includes: overriddenMethod package) ifTrue: [ ^ false ].
+	(method isExtension or: [ method isTestMethod or: [ overriddenMethod isExtension ] ]) ifTrue: [ ^ false ].
+	^ overriddenMethod protocolName ~= aMethodState protocolName
+]
+
 { #category : 'accessing' }
 ChanelProtocolOfOverridesCleaner class >> requirements [
 

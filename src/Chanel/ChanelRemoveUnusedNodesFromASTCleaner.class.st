@@ -12,6 +12,18 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelRemoveUnusedNodesFromASTCleaner class >> group [
+
+	^ #deadCode
+]
+
+{ #category : 'reporting' }
+ChanelRemoveUnusedNodesFromASTCleaner class >> reasonToCheck: aMethodChange in: aReport [
+
+	^ 'the node can be a tag, or its evaluation can have an effect'
+]
+
+{ #category : 'accessing' }
 ChanelRemoveUnusedNodesFromASTCleaner class >> requirements [
 	^ { ChanelUnreadTemporaryCleaner }
 ]
