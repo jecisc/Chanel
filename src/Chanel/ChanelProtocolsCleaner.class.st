@@ -35,6 +35,7 @@ ChanelProtocolsCleaner class >> classSideMethodsInSpecificProtocolMap [
 	^ ClassSideMethodsInSpecificProtocolMap ifNil: [
 			  ClassSideMethodsInSpecificProtocolMap := self methodsInSpecificProtocolMap copy
 				                                           at: #initialize put: #'class initialization';
+				                                           at: #reset put: #'class initialization';
 				                                           yourself ]
 ]
 
