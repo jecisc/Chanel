@@ -26,7 +26,7 @@ ChanelProtocolOfOverridesCleaner class >> describe: aCleanerReport on: aStream [
 	moves keys sorted do: [ :overridden |
 			| changes |
 			changes := moves at: overridden.
-			aStream << '	' << overridden << ' <- ' << (', ' join: (changes collect: [ :change | change oldState protocolName ]) asSet asArray sorted) << ' (' << changes size printString << ')'.
+			aStream << '	' << overridden << ' <- ' << (', ' join: (changes collect: [ :change | change oldState protocolName ] as: Set) asArray sorted) << ' (' << changes size printString << ')'.
 			aStream lf ]
 ]
 
