@@ -81,6 +81,27 @@ ChanelReportTest >> testClassifiedMethodsAreNamed [
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testFusedMessageOnACollectionIsNotToCheck [
+
+	class compile: 'toCheck ^ (self items select: [ :item | item isActive ]) size' classified: 'accessing'.
+
+	self assertEmpty: (self runGroup: #expressions) changesToCheck
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testFusedMessageUnknownFromAClassOfThePackageIsToCheck [
+
+	| report |
+	class compile: 'select: aBlock ^ #(  )' classified: 'enumerating'.
+	class compile: 'toCheck ^ (self items select: [ :item | item isActive ]) size' classified: 'accessing'.
+
+	report := self runGroup: #expressions.
+
+	self assertNamesToCheck: { (class name , '>>#toCheck') } in: report.
+	self assert: (report contents includesSubstring: 'Classes that understand select: but not count:: ' , class name)
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testNegatedComparisonIsToCheck [
 
 	class compile: 'toCheck ^ (self items < 3) not' classified: 'accessing'.
@@ -170,6 +191,15 @@ ChanelReportTest >> testRenamedTestClassIsNamed [
 	testClass compile: 'testOne self assert: true' classified: 'tests'.
 
 	self assert: ((self runGroup: #tests) contents includesSubstring: 'renamed ChanelReportFakeTests')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testSearchInACollectionIsToCheck [
+
+	class compile: 'toCheck ^ (self items detect: [ :item | item isActive ] ifNone: [ nil ]) notNil' classified: 'accessing'.
+
+	self assertNamesToCheck: { (class name , '>>#toCheck') } in: (self runGroup: #expressions).
+	self assert: ((class >> #toCheck) sourceCode includesSubstring: 'anySatisfy:')
 ]
 
 { #category : 'tests' }
