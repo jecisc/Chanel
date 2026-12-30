@@ -9,6 +9,12 @@ Class {
 }
 
 { #category : 'accessing' }
+ChanelAST class >> astCacheClass [
+
+	^ OCASTCache
+]
+
+{ #category : 'accessing' }
 ChanelAST class >> messageNodeClass [
 	^ OCMessageNode
 ]

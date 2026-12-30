@@ -23,8 +23,9 @@ CompiledMethod >> installAST [
 	"In Chanel we update some ASTs. This method install the updated AST."
 
 	"In case the update of ast introduce a direct call to self, we do not take the risk to update the AST to not introduce an infinite loop.
-	Instead we discard the AST cache."
-	(self ast sendNodes anySatisfy: [ :message | message isSelfSendTo: self selector ]) ifTrue: [ ^ ASTCache reset ].
+	Instead we forget the updated AST."
+
+	(self ast sendNodes anySatisfy: [ :message | message isSelfSendTo: self selector ]) ifTrue: [ ^ ChanelAST astCacheClass default removeKey: self ifAbsent: [ ] ].
 
 	self ast install
 ]

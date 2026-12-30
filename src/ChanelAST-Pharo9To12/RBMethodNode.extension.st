@@ -12,7 +12,7 @@ RBMethodNode >> install [
 	('Updating: ' , self compiledMethod printString) record.
 	newCode := self formattedCode.
 
-	"We reset the old AST once we saved the new source code in order to avoid others to manipulate a wrong AST."
-	ASTCache reset.
+	"We forget the old AST once we saved the new source code in order to avoid others to manipulate a wrong AST. The ASTs of the other methods are still right."
+	ChanelAST astCacheClass default removeKey: self compiledMethod ifAbsent: [ ].
 	^ self methodClass compile: newCode
 ]
