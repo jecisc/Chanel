@@ -28,6 +28,7 @@ This page will list the cleanings produced by Chanel and explain the possible ca
     + [Categorize unclassified methods](#categorize-unclassified-methods)
     + [Empty assertions](#empty-assertions)
     + [Remove useless nodes from AST](#remove-useless-nodes-from-ast)
+    + [Remove unnecessary returns of self](#remove-unnecessary-returns-of-self)
     + [Remove unecessary assignments](#remove-unecessary-assignments)
     + [Nil equality cleaner](#nil-equality-cleaner)
     + [Remove unecessary not](#remove-unecessary-not)
@@ -122,7 +123,7 @@ Run the groups in this order, because some prepare the next ones. `ChanelAbstrac
 | `tests` | Assertions, names of the test classes |
 | `conditionals` | Returns, assignments and useless branches in conditionals |
 | `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
-| `deadCode` | Unread temporaries, unused nodes, duplicated methods, unused variables |
+| `deadCode` | Unread temporaries, unused nodes, unnecessary returns of self, duplicated methods, unused variables |
 
 If you write a default cleaner, override `#group` on its class side. Override also `#reasonToCheck:in:` if some of its changes can alter the behavior.
 
@@ -666,6 +667,37 @@ This cleaner has multiple warnings:
 - This can remove literals that where here as a tag. They should be replaced by a pragma or a call to `Object>>#flag:`
 - Read accesses to instance variables are removed if they are not used. In some edge cases, those accesses can be to a slot with behavior in the read access. It should be rare, but this can change the behavior of the code.
 - Some dynamic arrays can be removed. In the array, message changing the state of the objects can be called. Removing them can change the behavior of the code. We still remove them because it is not a clean way to manage states changes.
+
+### Remove unnecessary returns of self
+
+*Cleaner:* `ChanelReturnSelfCleaner`
+
+A method without a return already returns `self`. *Chanel* thus removes the `^ self` that ends a method. For example it will rewrite:
+
+```Smalltalk
+name: aString
+
+	name := aString.
+	^ self
+```
+
+To
+
+```Smalltalk
+name: aString
+
+	name := aString
+```
+
+*Conditions for the cleanings to by applied:*
+- Can be applied on any classes and traits.
+- The `^ self` is the last statement of the method. Those in blocks are kept, because they stop the execution of the method.
+- The method has other statements. A method with only `^ self` is kept, because it would look like a method to implement.
+- All the other returns of the method return `self` too. If one of them returns something else, `self` is one of the answers of the method, and it is clearer to keep it.
+- There is no comment after the `^ self`, because it would be lost.
+
+*Warnings:*
+This cleaning should not have any counter indication.
 
 ### Remove unecessary assignments
 

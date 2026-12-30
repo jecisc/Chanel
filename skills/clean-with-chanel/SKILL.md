@@ -43,7 +43,7 @@ Run the groups in this order, because some prepare the next ones:
 | `tests` | Assertions, names of the test classes |
 | `conditionals` | Returns, assignments and useless branches in conditionals |
 | `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
-| `deadCode` | Unread temporaries, unused nodes, duplicated methods, unused variables |
+| `deadCode` | Unread temporaries, unused nodes, unnecessary returns of self, duplicated methods, unused variables |
 
 After each group, follow step 3 and run the tests. Then the group is ready for a commit: propose it to the user.
 

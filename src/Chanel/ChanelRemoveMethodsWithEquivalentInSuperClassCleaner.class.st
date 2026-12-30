@@ -28,7 +28,12 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleaner class >> reasonToCheck: aMe
 
 { #category : 'accessing' }
 ChanelRemoveMethodsWithEquivalentInSuperClassCleaner class >> requirements [
-	^ { ChanelRemoveUnusedNodesFromASTCleaner . ChanelNilAssignationInInitializeCleaner . ChanelRemoveAssigmentWithoutEffectCleaner }
+
+	^ {
+		  ChanelRemoveUnusedNodesFromASTCleaner.
+		  ChanelNilAssignationInInitializeCleaner.
+		  ChanelRemoveAssigmentWithoutEffectCleaner.
+		  ChanelReturnSelfCleaner }
 ]
 
 { #category : 'cleaning' }

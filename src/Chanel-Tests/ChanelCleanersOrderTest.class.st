@@ -168,6 +168,18 @@ ChanelCleanersOrderTest >> testNilEqualityBeforeNilConditionalsBeforeCutConditio
 ]
 
 { #category : 'tests' }
+ChanelCleanersOrderTest >> testReturnSelfBeforeMethodsOnlyCallingSuper [
+
+	class compile: 'printOn: aStream super printOn: aStream. ^ self'.
+
+	Chanel perfume: { package } using: {
+			ChanelMethodsOnlyCallingSuperCleaner.
+			ChanelReturnSelfCleaner }.
+
+	self deny: (class includesSelector: #printOn:)
+]
+
+{ #category : 'tests' }
 ChanelCleanersOrderTest >> testUnecessaryNotBeforeTestEquality [
 	class := self createDefaultTestClass.
 	self assert: 'self assert: x equals: true not' isRewrittenAs: 'self deny: x' using: {ChanelRemoveUnecesaryNotCleaner . ChanelTestEqualityCleaner }
