@@ -1,4 +1,4 @@
-# Chanel <img src="https://raw.githubusercontent.com/jecisc/Chanel/master/resources/perfume.png" width="35">
+# Chanel <img src="https://raw.githubusercontent.com/jecisc/Chanel/master/resources/perfume2.png" width="35" alt="Logo of Chanel">
 
 [![CI](https://github.com/jecisc/Chanel/actions/workflows/continuous.yml/badge.svg)](https://github.com/jecisc/Chanel/actions/workflows/continuous.yml)
 [![Coverage Status](https://coveralls.io/repos/github/jecisc/Chanel/badge.svg?branch=master)](https://coveralls.io/github/jecisc/Chanel?branch=master)
