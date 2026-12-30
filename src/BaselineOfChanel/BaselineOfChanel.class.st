@@ -17,11 +17,14 @@ BaselineOfChanel >> baseline: spec [
 
 			spec
 				package: 'Chanel' with: [ spec requires: #( 'TinyLogger' ) ];
-				package: 'Chanel-Tests' with: [ spec requires: #( 'Chanel' ) ].
+				package: 'Chanel-Tests' with: [ spec requires: #( 'Chanel' ) ];
+				package: 'Chanel-Tooling' with: [ spec requires: #( 'Chanel' ) ];
+				package: 'Chanel-Tooling-Tests' with: [ spec requires: #( 'Chanel-Tooling' 'Chanel-Tests' ) ].
 
 			spec
 				group: 'Core' with: #( 'Chanel' );
-				group: 'Tests' with: #( 'Chanel-Tests' ) ].
+				group: 'Tooling' with: #( 'Core' 'Chanel-Tooling' );
+				group: 'Tests' with: #( 'Chanel-Tests' 'Chanel-Tooling-Tests' ) ].
 
 	spec for: (self pharoVersionsFrom: 11) do: [
 			spec

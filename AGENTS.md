@@ -13,9 +13,9 @@ Metacello new
 	load
 ```
 
-- The tests are in `Chanel-Tests` and `Chanel-Pharo11Plus-Tests`.
+- The tests are in `Chanel-Tests`, `Chanel-Tooling-Tests` and `Chanel-Pharo11Plus-Tests`.
 - The CI runs them with smalltalkCI on every supported version, from Pharo 9 to 15. A change has to work on all of them.
-- `ChanelTest>>#testSmokeTest` runs Chanel on its own packages, so it changes the code of Chanel in the image. Export or commit your changes before running it, or reload the packages after. Otherwise the export contains changes you did not make, such as the removal of `BaselineOfChanel>>#pharoVersionsFrom:`, which old Pharo versions need.
+- `ChanelTest>>#testSmokeTest` runs Chanel on its own packages, so it changes the code of Chanel in the image. Export or commit your changes before running it, or reload the packages after. Otherwise the export can contain changes you did not make.
 
 ## Architecture
 
@@ -27,6 +27,7 @@ Metacello new
 - `ChanelMethodRewriterCleaner` is the superclass of the cleaners that only replace AST patterns. They implement `#rewriter`.
 - `#group`, on the class side, returns the group in which `Chanel class>>#perfume:group:forPharo:` runs the cleaner. Each default cleaner needs one.
 - `#reasonToCheck:in:`, on the class side, returns why a change can alter the behavior of the cleaned code. `ChanelReport` lists these changes. Override it when the cleaner has such edge cases.
+- `Chanel-Tooling` holds what helps tools to use Chanel, such as the skills of AI agents. `ChanelManualChecks` lists what the cleaners cannot decide. The package `Chanel` must not depend on it, because the group `Core` of the baseline does not load it.
 - `skills/clean-with-chanel` is the skill that users install to clean their projects with an AI agent. When you add a reason to check a change, add it to the table of this skill.
 
 ## Support of several Pharo versions
