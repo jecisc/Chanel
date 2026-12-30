@@ -115,6 +115,12 @@ ChanelExtractReturnFromAllBranchesCleanerTest >> testExtractReturnIfTheLastState
 ]
 
 { #category : 'tests' }
+ChanelExtractReturnFromAllBranchesCleanerTest >> testExtractReturnInIdenticalMethods [
+
+	self assert: 'self toto ifTrue: [ ^ 1 ] ifFalse: [ ^ 2 ]' isRewrittenInSeveralClassesAs: '^self toto ifTrue: [ 1 ] ifFalse: [ 2 ]'
+]
+
+{ #category : 'tests' }
 ChanelExtractReturnFromAllBranchesCleanerTest >> testExtractReturnInNestedConditions [
 	self
 		assert: 'self toto1 ifTrue: [ self toto2 ifTrue: [ ^1 ] ifFalse: [ ^2 ] ] ifFalse: [ ^3 ]'

@@ -132,6 +132,12 @@ ChanelExtractAssignationsFromConditionalsTest >> testExtractAssignationIfTheLast
 ]
 
 { #category : 'tests' }
+ChanelExtractAssignationsFromConditionalsTest >> testExtractAssignationInIdenticalMethods [
+
+	self assert: 'self toto ifTrue: [ test := 1 ] ifFalse: [ test := 2 ]' isRewrittenInSeveralClassesAs: 'test := self toto ifTrue: [ 1 ] ifFalse: [ 2 ]'
+]
+
+{ #category : 'tests' }
 ChanelExtractAssignationsFromConditionalsTest >> testExtractAssignationInNestedConditions [
 	self
 		assert: 'self toto1 ifTrue: [ self toto2 ifTrue: [ test := 1 ] ifFalse: [ test := 2 ] ] ifFalse: [ test := 3 ]'

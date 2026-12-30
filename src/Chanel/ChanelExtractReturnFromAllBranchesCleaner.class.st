@@ -29,7 +29,7 @@ ChanelExtractReturnFromAllBranchesCleaner >> cleanASTs: aCollectionOfASTs [
 	"In the end we run again the cleaning on ASTs because we can have case of nested conditionals each of the having returns in their branches."
 
 	| updatedASTs |
-	updatedASTs := Set new.
+	updatedASTs := IdentitySet new. "Two classes can have the same method, and their ASTs are equal."
 	aCollectionOfASTs do: [ :ast |
 			ast allChildren
 				select: [ :node | self canExtractReturnFrom: node ]

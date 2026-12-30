@@ -157,6 +157,15 @@ ChanelRemoveUnusedNodesFromASTCleanerTest >> testRemoveUselessNodeInAnUnselessNo
 ]
 
 { #category : 'tests' }
+ChanelRemoveUnusedNodesFromASTCleanerTest >> testRemoveUselessNodeInIdenticalMethods [
+
+	self
+		assert: '1.
+  ^2'
+		isRewrittenInSeveralClassesAs: '^2'
+]
+
+{ #category : 'tests' }
 ChanelRemoveUnusedNodesFromASTCleanerTest >> testRemoveUselessNodeInTrait [
 	| trait |
 	trait := self createDefaultTrait.
