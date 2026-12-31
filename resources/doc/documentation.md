@@ -34,6 +34,7 @@ This page will list the cleanings produced by Chanel and explain the possible ca
     + [Nil equality cleaner](#nil-equality-cleaner)
     + [Remove unecessary not](#remove-unecessary-not)
     + [Fused messages](#fused-messages)
+    + [Creation of collections](#creation-of-collections)
     + [Extract return from conditionals](#extract-return-from-conditionals)
     + [Extract assignations from conditionals](#extract-assignations-from-conditionals)
     + [Condense sources](#condense-sources)
@@ -147,7 +148,7 @@ Run the groups in this order, because some prepare the next ones. `ChanelAbstrac
 | Group | What it cleans |
 |---|---|
 | `protocols` | Standard protocols, unclassified methods, protocols of the overrides |
-| `expressions` | Aliases, negations, checks on nil and on emptiness, fused messages on collections |
+| `expressions` | Aliases, negations, checks on nil and on emptiness, fused messages on collections, creation of collections |
 | `tests` | Assertions, names of the test classes |
 | `conditionals` | Returns, assignments and useless branches in conditionals |
 | `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
@@ -881,6 +882,29 @@ Chanel replaces two messages on a collection by one message that does both. The 
 This cleaning can cause trouble if:
 - The collection contains `nil`. When `detect:ifNone:` finds it, `isNil` returns true, but `noneSatisfy:` returns false. The report marks these changes with `CHECK`.
 - The receiver is not a real collection and does not understand the new message, such as a class that implements `select:` but not `count:`. The report marks the changes when one of the cleaned classes is like this.
+
+### Creation of collections
+
+*Cleaner:* `ChanelCollectionCreationCleaner`
+
+Chanel simplifies the creation of a `Set`, an `IdentitySet`, an `OrderedCollection` or a `Bag`. Here is the list of rewrites, with `Set` as example:
+
+| Original | Transformation |
+| ------------- | ------------- |
+| `Set new addAll: x; yourself` | `Set withAll: x` |
+| `Set new add: x; yourself` | `Set with: x` |
+
+*Conditions for the cleanings to by applied:*
+- Can be applied on any classes and traits.
+- A pattern from the list above match.
+- Does not apply if the application of the pattern would cause an infinit loop.
+
+*What Chanel does not replace:*
+- `Set new addAll: x` without `yourself`. It returns `x` and not the set.
+- A creation with several additions, such as `Set new add: x; add: y; yourself`.
+
+*Warnings:*
+This cleaning should not have any counter indication.
 
 ### Extract return from conditionals
 

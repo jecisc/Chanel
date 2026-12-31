@@ -39,7 +39,7 @@ Run the groups in this order, because some prepare the next ones:
 | Group | What it cleans |
 |---|---|
 | `protocols` | Standard protocols, unclassified methods, protocols of the overrides |
-| `expressions` | Aliases, negations, checks on nil and on emptiness, fused messages on collections |
+| `expressions` | Aliases, negations, checks on nil and on emptiness, fused messages on collections, creation of collections |
 | `tests` | Assertions, names of the test classes |
 | `conditionals` | Returns, assignments and useless branches in conditionals |
 | `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
