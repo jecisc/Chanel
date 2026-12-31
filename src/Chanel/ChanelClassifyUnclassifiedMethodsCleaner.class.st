@@ -20,6 +20,17 @@ ChanelClassifyUnclassifiedMethodsCleaner class >> describe: aCleanerReport on: a
 			aStream lf ]
 ]
 
+{ #category : 'reporting' }
+ChanelClassifyUnclassifiedMethodsCleaner class >> describeWorkLeftIn: aReport on: aStream [
+	"The system does not know a protocol for all the methods."
+
+	| unclassified |
+	unclassified := aReport currentStates select: [ :state | state protocolName = #'as yet unclassified' and: [ (state method isIgnoredByCleaner: self) not ] ].
+	unclassified ifEmpty: [ ^ self ].
+	aStream << 'Methods still unclassified: ' << (', ' join: unclassified keys sorted).
+	aStream lf
+]
+
 { #category : 'accessing' }
 ChanelClassifyUnclassifiedMethodsCleaner class >> group [
 

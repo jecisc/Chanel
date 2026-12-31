@@ -108,7 +108,7 @@ ChanelReport >> contents [
 	"Return the text to read after the cleaning: the changes of each cleaner, the ones to check, and what the cleaners cannot decide."
 
 	^ String streamContents: [ :stream |
-			  (cleanerReports anySatisfy: #hasChanges) ifFalse: [
+			  (cleanerReports allSatisfy: #isEmpty) ifTrue: [
 					  stream << 'Nothing to change'.
 					  stream lf ].
 			  cleanerReports do: [ :cleanerReport | cleanerReport contentsOn: stream ].
@@ -141,6 +141,17 @@ ChanelReport >> contentsOfChangesToCheck [
 ChanelReport >> currentStates [
 
 	^ currentStates
+]
+
+{ #category : 'running' }
+ChanelReport >> failureOf: aCleanerClass [
+	"Run the cleaner and return the description of its error, or nil. An error should not lose the report of the other cleaners."
+
+	^ [
+		  Chanel perfume: packages using: { aCleanerClass } forPharo: minimalPharoVersion.
+		  nil ]
+		  on: Error
+		  do: [ :error | error description ]
 ]
 
 { #category : 'accessing' }
@@ -268,16 +279,17 @@ ChanelReport >> run [
 { #category : 'running' }
 ChanelReport >> runCleaner: aCleanerClass [
 
-	| oldStates oldClassNames oldVariableNames changes |
+	| oldStates oldClassNames oldVariableNames changes failure |
 	oldStates := currentStates.
 	oldClassNames := self classNames.
 	oldVariableNames := self variableNamesByClass.
-	Chanel perfume: packages using: { aCleanerClass } forPharo: minimalPharoVersion.
+	failure := self failureOf: aCleanerClass.
 	currentStates := self methodStates.
 	changes := self changesFrom: oldStates to: currentStates.
 	changes do: [ :change | change reasonToCheck: (aCleanerClass reasonToCheck: change in: self) ].
 	^ ChanelCleanerReport new
 		  cleaner: aCleanerClass;
+		  failure: failure;
 		  changes: changes;
 		  removedClassNames: (oldClassNames difference: self classNames);
 		  removedVariableNames: (self variableNamesRemovedFrom: oldVariableNames);
