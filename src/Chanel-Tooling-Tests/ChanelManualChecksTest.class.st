@@ -324,6 +324,39 @@ ChanelManualChecksTest >> testTestClassDoesNotNeedComment [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testTestingMethodWithoutBoolean [
+
+	class
+		compile: 'priority
+	^ 3'
+		classified: 'testing';
+		compile: 'level
+	^ 3'
+		classified: 'accessing';
+		compile: 'isFoo
+	^ true'
+		classified: 'testing';
+		compile: 'isBar
+	^ self foo = 3'
+		classified: 'testing'.
+	self assert: self checks testingMethodsWithoutBoolean asArray equals: { (class name , '>>#priority') }
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testTestingMethodWithoutBooleanCanFollowOverriddenMethod [
+
+	class
+		compile: 'priority
+	^ self subclassResponsibility'
+		classified: 'testing'.
+	(self createSubclass: 'One')
+		compile: 'priority
+	^ 1'
+		classified: 'testing'.
+	self assertEmpty: self checks testingMethodsWithoutBoolean
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testTestsAreNotToDeclare [
 
 	class := self createTestCaseNamed: #ChanelFakeAbstractTest.

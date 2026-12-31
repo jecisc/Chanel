@@ -90,6 +90,7 @@ ChanelManualChecks >> checks [
 		  ('Packages without comment' -> self packagesWithoutComment).
 		  ('Classes at the root of their package' -> self classesAtPackageRoot).
 		  ('Methods beginning with is or has outside of the protocol testing' -> self methodsOutsideOfTesting).
+		  ('Methods in the protocol testing that do not return a boolean' -> self testingMethodsWithoutBoolean).
 		  ('Classes not marked abstract' -> self classesNotMarkedAbstract).
 		  ('Abstract methods not implemented' -> self abstractMethodsNotImplemented).
 		  ('Abstract methods not declared' -> self abstractMethodsNotDeclared).
@@ -247,6 +248,15 @@ ChanelManualChecks >> knownNames [
 			  knownNames ]
 ]
 
+{ #category : 'private' }
+ChanelManualChecks >> localMethodsSelect: aBlock [
+
+	^ self definedClasses flatCollect: [ :class |
+			  {
+				  class.
+				  class class } flatCollect: [ :side | side localMethods asArray select: aBlock ] ]
+]
+
 { #category : 'testing' }
 ChanelManualChecks >> looksAbstract: aClass [
 
@@ -266,13 +276,7 @@ ChanelManualChecks >> looksLikeCode: aString [
 ChanelManualChecks >> methodsOutsideOfTesting [
 	"Return the methods whose name begins with is or has and that seem to answer a boolean, but that are not in the protocol testing. I ignore the overrides that follow the protocol of the method they override."
 
-	^ self definedClasses flatCollect: [ :class |
-			  {
-				  class.
-				  class class } flatCollect: [ :side |
-					  side localMethods asArray
-						  select: [ :method | self shouldBeInTesting: method ]
-						  thenCollect: [ :method | (self nameOf: method selector in: side) , ' [' , method protocolName , ']' ] ] ]
+	^ (self localMethodsSelect: [ :method | self shouldBeInTesting: method ]) collect: [ :method | (self nameOf: method selector in: method methodClass) , ' [' , method protocolName , ']' ]
 ]
 
 { #category : 'private' }
@@ -293,6 +297,12 @@ ChanelManualChecks >> packagesWithoutComment [
 	^ packages
 		  select: [ :package | package packageComment isEmptyOrNil ]
 		  thenCollect: [ :package | package name ]
+]
+
+{ #category : 'testing' }
+ChanelManualChecks >> returnsOtherLiteralThanBoolean: aMethod [
+
+	^ aMethod ast allChildren anySatisfy: [ :node | node isReturn and: [ node value isLiteralNode and: [ (#( true false nil ) includes: node value value) not ] ] ]
 ]
 
 { #category : 'testing' }
@@ -330,6 +340,14 @@ ChanelManualChecks >> shouldBeInTesting: aMethod [
 	(aMethod isExtension or: [ aMethod isTestMethod ]) ifTrue: [ ^ false ].
 	(self isNamedLikeTestingMethod: aMethod selector) ifFalse: [ ^ false ].
 	^ (self returnsValue: aMethod) and: [ (self isInProtocolOfOverriddenMethod: aMethod) not ]
+]
+
+{ #category : 'checks - organization' }
+ChanelManualChecks >> testingMethodsWithoutBoolean [
+	"Return the methods of the protocol testing that return a literal other than a boolean. I ignore the overrides that follow the protocol of the method they override, and nil because it can be the answer of a method that is not finished."
+
+	^ (self localMethodsSelect: [ :method | method protocolName = #testing and: [ (self returnsOtherLiteralThanBoolean: method) and: [ (self isInProtocolOfOverriddenMethod: method) not ] ] ]) collect: [
+		  :method | self nameOf: method selector in: method methodClass ]
 ]
 
 { #category : 'private' }
