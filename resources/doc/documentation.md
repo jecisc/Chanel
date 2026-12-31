@@ -186,7 +186,7 @@ Abstract methods not implemented (1): MyNode>>#accept:
 | Methods in the protocol testing that do not return a boolean | The methods of `testing` that return a literal other than a boolean, such as a number. The overrides in the protocol of the method they override are not listed |
 | Classes not marked abstract | The classes that have abstract methods, and that define one of them or have subclasses, but whose `#isAbstract` returns false |
 | Abstract methods not implemented | The abstract methods that a class without subclasses inherits and does not implement |
-| Abstract methods not declared | The methods that all the direct subclasses of a class implement (two or more), but that the class does not understand |
+| Abstract methods not declared | The methods that all the direct subclasses of a class implement (two or more), but that the class does not understand. The methods that come from a trait are not listed |
 | Variables used only by accessors without senders | The variables that only their own accessors use, when nothing in the image sends these accessors. Another project can still use them |
 
 A result is not always a problem. For example, an abstract class of a framework can have no subclass in the project.

@@ -314,9 +314,11 @@ ChanelManualChecks >> returnsValue: aMethod [
 
 { #category : 'private' }
 ChanelManualChecks >> selectorsInAllSubclassesOf: aClass [
-	"The tests are not a part of the protocol that the subclasses share."
+	"The tests are not a part of the protocol that the subclasses share. The methods that come from a trait are the protocol of the trait."
 
-	^ (aClass subclasses first selectors reject: [ :selector | selector beginsWith: 'test' ]) select: [ :selector | aClass subclasses allSatisfy: [ :subclass | subclass includesSelector: selector ] ]
+	| selectors |
+	selectors := aClass subclasses collect: [ :subclass | subclass localMethods collect: #selector as: Set ] as: Array.
+	^ (selectors reduce: [ :common :others | common intersection: others ]) reject: [ :selector | selector beginsWith: 'test' ]
 ]
 
 { #category : 'private' }

@@ -66,6 +66,18 @@ ChanelManualChecksTest >> testAbstractMethodNotDeclared [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testAbstractMethodNotDeclaredIgnoresMethodsOfTraits [
+
+	| trait |
+	trait := self createTraitNamed: #ChanelFakeTrait.
+	trait compile: 'foo
+	^ 1'.
+	(self createSubclass: 'One') setTraitComposition: trait asTraitComposition.
+	(self createSubclass: 'Two') setTraitComposition: trait asTraitComposition.
+	self assertEmpty: self checks abstractMethodsNotDeclared
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testAbstractMethodNotImplemented [
 
 	| subclass |
