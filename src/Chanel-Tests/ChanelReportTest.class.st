@@ -271,11 +271,25 @@ ChanelReportTest >> testNothingToChange [
 ]
 
 { #category : 'tests' }
-ChanelReportTest >> testOverridesOfMethodsOutsideOfThePackagesAreListed [
+ChanelReportTest >> testOverrideOfAMethodOutsideOfThePackagesIsToCheckWhenItsProtocolIsCommon [
 
-	class compile: 'printOn: aStream aStream << ''fake''' classified: 'accessing'.
+	class
+		compile: 'printOn: aStream aStream << ''fake''' classified: 'accessing';
+		compile: 'hash ^ 1' classified: 'random'.
 
-	self assert: ((self runGroup: #protocols) contents includesSubstring: '[printing] <- ' , class name , ' [accessing]')
+	self assertNamesToCheck: { (class name , '>>#printOn:') } in: (self runGroup: #protocols)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testOverridesOfDeprecatedMethodsOutsideOfThePackagesAreListed [
+
+	| superclass subclass |
+	superclass := (Object << #ChanelFakeSuperclass package: extensionPackage name) install.
+	superclass compile: 'items ^ 1' classified: 'accessing - deprecated'.
+	subclass := self createSubclassOf: superclass named: #ChanelFakeSubclass.
+	subclass compile: 'items ^ nil' classified: 'accessing'.
+
+	self assert: ((self runGroup: #protocols) contents includesSubstring: '[accessing - deprecated] <- ChanelFakeSubclass [accessing]')
 ]
 
 { #category : 'tests' }

@@ -312,12 +312,13 @@ Chanel moves a method overriding another one to the protocol of the overridden m
 
 *Conditions for the cleanings to be applied:*
 - Can be applied on instance and class side of classes. Does not work on traits.
-- The overridden method needs to be in the packages to clean. For example, an override of `Object>>#printOn:` keeps its protocol, because your project can have a better one.
 - The method and the overridden method should not be extensions.
 - The method should not be a test.
-- The overridden method should not be in `as yet unclassified`.
+- The overridden method should not be in `as yet unclassified`, or in a protocol for deprecated methods.
 
 *Warnings:*
+The overridden method can be in another project, such as `Object>>#printOn:`, and your project can have a better protocol. The [report](#clean-by-groups-and-get-a-report) marks with `CHECK` the methods of `accessing` and `testing` that were moved in this case.
+
 If the overridden method is in a wrong protocol, its overrides follow it. For example, if `#hasChanges` is in `accessing` in the superclass and in `testing` in a subclass, it goes to `accessing` in the subclass. In that case, fix the protocol in the superclass and run the cleaner again.
 
 ### Nil conditional simplifications
