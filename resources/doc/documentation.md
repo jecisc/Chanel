@@ -16,6 +16,7 @@ This page will list the cleanings produced by Chanel and explain the possible ca
     + [Protocols of overrides](#protocols-of-overrides)
     + [Nil conditional simplifications](#nil-conditional-simplifications)
     + [Empty conditional simplifications](#empty-conditional-simplifications)
+    + [Exists conditional simplifications](#exists-conditional-simplifications)
     + [Cut conditionals branches](#cut-conditionals-branches)
     + [Methods with alias unification](#methods-with-alias-unification)
     + [Test case names](#test-case-names)
@@ -398,6 +399,29 @@ ifEmpty: aBlock
 This cleaner might introduce problems in two cases:
 - You project works on multiple smalltalks with different APIs
 - You have your own objects implementing #isEmpty or #isNotEmpty but not the conditionals. 
+
+### Exists conditional simplifications
+
+*Cleaner:* `ChanelExistsConditionalSimplifierCleaner`
+
+Chanel simplifies the conditionals on the existence of a file. Here is the list of rewrites:
+
+| Original | Transformation |
+| ------------- | ------------- |
+| `x exists ifTrue: [ y ]` | `x ifExists: [ y ]` |
+| `x exists ifFalse: [ y ]` | `x ifAbsent: [ y ]` |
+| `x exists ifTrue: [ y ] ifFalse: [ z ]` | `x ifExists: [ y ] ifAbsent: [ z ]` |
+| `x exists ifFalse: [ y ] ifTrue: [ z ]` | `x ifExists: [ z ] ifAbsent: [ y ]` |
+
+*Conditions for the cleanings to by applied:*
+- Can be applied on any classes and traits.
+- A pattern from the list above match.
+- The arguments are blocks.
+- With only one branch, nobody uses the value of the conditional. When the branch is not executed, this value is `nil` for the original and `x` for its replacement.
+- Does not apply if the application of the pattern would cause an infinit loop.
+
+*Warnings:*
+This cleaning can cause trouble if the receiver understands `exists` but is not a file, such as a `LGitRepository`. The report marks the changes when one of the cleaned classes is like this.
 
 ### Cut conditionals branches
 

@@ -81,6 +81,27 @@ ChanelReportTest >> testClassifiedMethodsAreNamed [
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testExistsOfAClassWithoutIfExistsIsToCheck [
+
+	| contents |
+	class
+		compile: 'exists ^ true' classified: 'testing';
+		compile: 'toCheck self exists ifTrue: [ self foo ]' classified: 'accessing'.
+
+	contents := (self runGroup: #expressions) contents.
+	self assert: (contents includesSubstring: 'the receiver can be an instance of a class that does not understand the new message').
+	self assert: (contents includesSubstring: 'Classes that understand exists but not ifExists:, ifAbsent: or ifExists:ifAbsent:: ' , class name)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testExistsOfAFileIsNotToCheck [
+
+	class compile: 'toCheck self file exists ifTrue: [ self foo ]' classified: 'accessing'.
+
+	self deny: ((self runGroup: #expressions) contents includesSubstring: 'CHECK')
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testFusedMessageOnACollectionIsNotToCheck [
 
 	class compile: 'toCheck ^ (self items select: [ :item | item isActive ]) size' classified: 'accessing'.
