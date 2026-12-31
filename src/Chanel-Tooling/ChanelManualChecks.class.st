@@ -6,12 +6,14 @@ I list what a person, or an agent, has to decide in packages: the cleaners canno
 ## Implementation Notes
 
 - A variable is in my results only if nothing in the image sends its accessors. They can still be used by a project that is not loaded.
+- A comment can be outdated and name only things that exist. I do not find these ones.
 - To add a check, write a method that returns its results and add it to `ChanelManualChecks>>#checks`.
 
 ## Variables
 
 ### Instance variables
 
+- **knownNames** (`IdentitySet of Symbol`): the names of the globals, of the methods and of the projects of the image, to find the unknown names in the comments. It is `nil` until a check needs it.
 - **packages** (`Collection of Package`): the packages to check.
 - **sentSelectors** (`IdentitySet of Symbol`): most of the selectors that the image sends, to avoid a slow search for each accessor. It is `nil` until a check needs it.
 "
@@ -20,7 +22,8 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'packages',
-		'sentSelectors'
+		'sentSelectors',
+		'knownNames'
 	],
 	#category : 'Chanel-Tooling-Checks',
 	#package : 'Chanel-Tooling',
@@ -81,6 +84,9 @@ ChanelManualChecks >> checks [
 
 	^ {
 		  ('Classes without comment' -> self classesWithoutComment).
+		  ('Class comments with unknown names' -> self classCommentsWithUnknownNames).
+		  ('Class comments without some of the variables' -> self classCommentsWithoutSomeVariables).
+		  ('Classes with the same comment' -> self classesWithSameComment).
 		  ('Packages without comment' -> self packagesWithoutComment).
 		  ('Classes at the root of their package' -> self classesAtPackageRoot).
 		  ('Methods beginning with is or has outside of the protocol testing' -> self methodsOutsideOfTesting).
@@ -88,6 +94,23 @@ ChanelManualChecks >> checks [
 		  ('Abstract methods not implemented' -> self abstractMethodsNotImplemented).
 		  ('Abstract methods not declared' -> self abstractMethodsNotDeclared).
 		  ('Variables used only by accessors without senders' -> self variablesOnlyInUnsentAccessors) }
+]
+
+{ #category : 'checks - documentation' }
+ChanelManualChecks >> classCommentsWithUnknownNames [
+	"A comment that names a class, a method or a variable that does not exist is often outdated."
+
+	^ self commentedClassesWith: [ :class | self unknownNamesInCommentOf: class ]
+]
+
+{ #category : 'checks - documentation' }
+ChanelManualChecks >> classCommentsWithoutSomeVariables [
+	"A comment does not have to describe the variables, so I look only at the ones that speak about them."
+
+	^ self commentedClassesWith: [ :class |
+			  (class comment includesSubstring: 'variables' caseSensitive: false)
+				  ifTrue: [ (self variableNamesOf: class) reject: [ :name | class comment includesSubstring: name ] ]
+				  ifFalse: [ #(  ) ] ]
 ]
 
 { #category : 'private' }
@@ -118,10 +141,36 @@ ChanelManualChecks >> classesNotMarkedAbstract [
 ]
 
 { #category : 'checks - documentation' }
+ChanelManualChecks >> classesWithSameComment [
+	"A comment that several classes have is often the copy of another one. The test classes often have the same template, so I ignore them."
+
+	| classes comments |
+	classes := self commentedClasses reject: #isTestCase.
+	comments := classes collect: #comment as: Bag.
+	^ classes select: [ :class | (comments occurrencesOf: class comment) > 1 ]
+]
+
+{ #category : 'checks - documentation' }
 ChanelManualChecks >> classesWithoutComment [
 	"A test class needs a comment only if something is not obvious, so I ignore them."
 
 	^ self definedClasses reject: [ :class | class isTestCase or: [ class hasComment ] ]
+]
+
+{ #category : 'private' }
+ChanelManualChecks >> commentedClasses [
+
+	^ self definedClasses select: #hasComment
+]
+
+{ #category : 'private' }
+ChanelManualChecks >> commentedClassesWith: aBlock [
+	"Return the name of each class with a comment for which the block returns names, followed by these names."
+
+	^ self commentedClasses flatCollect: [ :class |
+			  (aBlock value: class)
+				  ifEmpty: [ #(  ) ]
+				  ifNotEmpty: [ :names | { (class name , ' [' , (', ' join: names asArray sort) , ']') } ] ]
 ]
 
 { #category : 'accessing' }
@@ -155,6 +204,16 @@ ChanelManualChecks >> isInProtocolOfOverriddenMethod: aMethod [
 ]
 
 { #category : 'testing' }
+ChanelManualChecks >> isKnownName: aString [
+	"The name can be in the plural, or be before a colon of the sentence."
+
+	^ {
+		  aString.
+		  (aString withoutSuffix: 's').
+		  (aString withoutSuffix: ':') } anySatisfy: [ :name | self knownNames includes: name asSymbol ]
+]
+
+{ #category : 'testing' }
 ChanelManualChecks >> isNamedLikeTestingMethod: aSelector [
 	"The uppercase letter excludes names such as #issues or #hash."
 
@@ -176,10 +235,31 @@ ChanelManualChecks >> isSent: aSelector [
 	^ (self sentSelectors includes: aSelector) or: [ aSelector senders isNotEmpty ]
 ]
 
+{ #category : 'private' }
+ChanelManualChecks >> knownNames [
+	"The names of the packages are here because a comment often names the project of a package, such as SUnit."
+
+	^ knownNames ifNil: [
+			  knownNames := IdentitySet new.
+			  knownNames addAll: Smalltalk globals keys.
+			  SystemNavigation default allMethods do: [ :method | knownNames add: method selector ].
+			  Smalltalk globals allClasses do: [ :class | knownNames addAll: ((class package name substrings: '-') collect: #asSymbol) ].
+			  knownNames ]
+]
+
 { #category : 'testing' }
 ChanelManualChecks >> looksAbstract: aClass [
 
 	^ aClass subclasses isNotEmpty or: [ aClass hasAbstractMethods ]
+]
+
+{ #category : 'testing' }
+ChanelManualChecks >> looksLikeCode: aString [
+	"The names after a # are code, and the words with an uppercase letter inside too. The plural of an acronym, such as URLs, and the names of arguments, such as aString, are not names to find."
+
+	(aString beginsWith: '#') ifTrue: [ ^ true ].
+	(aString matchesRegex: 'an?[A-Z].*') ifTrue: [ ^ false ].
+	^ (aString allButFirst anySatisfy: #isUppercase) and: [ aString allButLast anySatisfy: #isLowercase ]
 ]
 
 { #category : 'checks - organization' }
@@ -250,6 +330,21 @@ ChanelManualChecks >> shouldBeInTesting: aMethod [
 	(aMethod isExtension or: [ aMethod isTestMethod ]) ifTrue: [ ^ false ].
 	(self isNamedLikeTestingMethod: aMethod selector) ifFalse: [ ^ false ].
 	^ (self returnsValue: aMethod) and: [ (self isInProtocolOfOverriddenMethod: aMethod) not ]
+]
+
+{ #category : 'private' }
+ChanelManualChecks >> unknownNamesInCommentOf: aClass [
+
+	| variables names |
+	variables := aClass allInstVarNames , aClass class allInstVarNames , aClass allClassVarNames asArray.
+	names := (aClass comment allRegexMatches: '#?[A-Za-z][A-Za-z0-9:]*') asSet select: [ :name | self looksLikeCode: name ].
+	^ (names collect: [ :name | name withoutPrefix: '#' ]) reject: [ :name | (variables includes: (name withoutSuffix: ':')) or: [ self isKnownName: name ] ]
+]
+
+{ #category : 'private' }
+ChanelManualChecks >> variableNamesOf: aClass [
+
+	^ aClass instVarNames , aClass class instVarNames , aClass classVarNames
 ]
 
 { #category : 'checks - variables' }

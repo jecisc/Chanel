@@ -120,6 +120,36 @@ ChanelManualChecksTest >> testClassAtPackageRoot [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testClassCommentWithKnownNames [
+
+	class comment: 'I create OrderedCollections with a chanelBlock: I send #select: and collect:as: to aCollection of URLs, and I am tested with SUnit.'.
+	class addInstVarNamed: 'chanelBlock'.
+	self assertEmpty: self checks classCommentsWithUnknownNames
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testClassCommentWithUnknownNames [
+
+	class comment: 'I replace ChanelMissingClass and I send #chanelmissing and chanelMissingMessage: to it.'.
+	self assert: self checks classCommentsWithUnknownNames asArray equals: { (class name , ' [ChanelMissingClass, chanelMissingMessage:, chanelmissing]') }
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testClassCommentWithoutSomeVariables [
+
+	class
+		addInstVarNamed: 'chanelFirst';
+		addInstVarNamed: 'chanelSecond'.
+	class comment: 'I do not describe my state.'.
+	self assertEmpty: self checks classCommentsWithoutSomeVariables.
+
+	class comment: '## Variables
+- chanelFirst: the first one
+- chanelVariableWithAccessors: the one of the default class'.
+	self assert: self checks classCommentsWithoutSomeVariables asArray equals: { (class name , ' [chanelSecond]') }
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testClassNotMarkedAbstract [
 
 	class compile: 'foo
@@ -137,6 +167,21 @@ ChanelManualChecksTest >> testClassWithoutComment [
 
 	class comment: 'I have a comment'.
 	self assertEmpty: self checks classesWithoutComment
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testClassesWithSameComment [
+
+	| other |
+	other := self createSubclass: 'Other'.
+	class comment: 'I have a comment'.
+	other comment: 'I have another comment'.
+	self assertEmpty: self checks classesWithSameComment.
+
+	other comment: 'I have a comment'.
+	self assertCollection: self checks classesWithSameComment hasSameElements: {
+			class.
+			other }
 ]
 
 { #category : 'tests' }
