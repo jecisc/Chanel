@@ -116,6 +116,33 @@ ChanelReportTest >> testClassifiedMethodsAreNamed [
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testCleanerThatFailsKeepsTheReportOfTheOthers [
+
+	| cleaner contents |
+	cleaner := self createSubclassOf: ChanelAbstractCleaner named: #ChanelFakeFailingCleaner.
+	cleaner class compile: 'group ^ #deadCode' classified: 'accessing'.
+	cleaner compile: 'clean self error: ''Broken''' classified: 'cleaning'.
+	class compile: 'method | temporary | temporary := 1. ^ 2' classified: 'accessing'.
+
+	contents := (self runGroup: #deadCode) contents.
+	self assert: (contents includesSubstring: 'ChanelFakeFailingCleaner FAILED: Error: Broken').
+	self assert: (contents includesSubstring: 'ChanelUnreadTemporaryCleaner: 1 changed')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testCleanerThatFailsWithoutChangeIsNamed [
+
+	| cleaner contents |
+	cleaner := self createSubclassOf: ChanelAbstractCleaner named: #ChanelFakeFailingCleaner.
+	cleaner class compile: 'group ^ #deadCode' classified: 'accessing'.
+	cleaner compile: 'clean self error: ''Broken''' classified: 'cleaning'.
+
+	contents := (self runGroup: #deadCode) contents.
+	self assert: (contents includesSubstring: 'ChanelFakeFailingCleaner FAILED').
+	self deny: (contents includesSubstring: 'Nothing to change')
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testEmptyConditionalUnknownFromAClassOfAUsedPackageIsToCheck [
 
 	self compileInExtensionPackage: 'isEmpty ^ true'.

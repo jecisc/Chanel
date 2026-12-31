@@ -145,6 +145,8 @@ ChanelRemoveUnecesaryNotCleaner: 2 changed
 Old and new code of the changes to check: /path/of/the/image/chanel-expressions.txt
 ```
 
+If a cleaner fails, the report gives its error after `FAILED`, and the other cleaners still run. The changes that the cleaner made before its error are in the report.
+
 Run the groups in this order, because some prepare the next ones. `ChanelAbstractCleaner groups` returns them.
 
 | Group | What it cleans |
