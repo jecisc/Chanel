@@ -222,6 +222,17 @@ ChanelManualChecksTest >> testExtensionCanBeOutsideOfTesting [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testIsAbstractMethodAlwaysFalse [
+
+	self markAbstract: class.
+	self assertEmpty: self checks isAbstractMethodsAlwaysFalse.
+
+	class class compile: 'isAbstract
+	^ self class = ' , class name.
+	self assert: self checks isAbstractMethodsAlwaysFalse asArray equals: { (class name , ' class>>#isAbstract') }
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testManifestIsIgnored [
 
 	package packageComment: 'I have a comment'.

@@ -185,6 +185,7 @@ Abstract methods not implemented (1): MyNode>>#accept:
 | Methods beginning with is or has outside of the protocol testing | The methods such as `#isEmpty` or `#hasChildren` that return a value, with their protocol. The private methods, the extensions, and the overrides in the protocol of the method they override are not listed |
 | Methods in the protocol testing that do not return a boolean | The methods of `testing` that return a literal other than a boolean, such as a number. The overrides in the protocol of the method they override are not listed |
 | Classes not marked abstract | The classes that have abstract methods, and that define one of them or have subclasses, but whose `#isAbstract` returns false |
+| Methods isAbstract that are always false | The class-side methods `#isAbstract` that use `self class`. It is a metaclass there, so it is never equal to the class |
 | Abstract methods not implemented | The abstract methods that a class without subclasses inherits and does not implement |
 | Abstract methods not declared | The methods that all the direct subclasses of a class implement (two or more), but that the class does not understand. The methods that come from a trait are not listed |
 | Variables used only by accessors without senders | The variables that only their own accessors use, when nothing in the image sends these accessors. Another project can still use them |

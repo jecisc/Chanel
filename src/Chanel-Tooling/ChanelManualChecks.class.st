@@ -92,6 +92,7 @@ ChanelManualChecks >> checks [
 		  ('Methods beginning with is or has outside of the protocol testing' -> self methodsOutsideOfTesting).
 		  ('Methods in the protocol testing that do not return a boolean' -> self testingMethodsWithoutBoolean).
 		  ('Classes not marked abstract' -> self classesNotMarkedAbstract).
+		  ('Methods isAbstract that are always false' -> self isAbstractMethodsAlwaysFalse).
 		  ('Abstract methods not implemented' -> self abstractMethodsNotImplemented).
 		  ('Abstract methods not declared' -> self abstractMethodsNotDeclared).
 		  ('Variables used only by accessors without senders' -> self variablesOnlyInUnsentAccessors) }
@@ -200,6 +201,16 @@ ChanelManualChecks >> hasComment: aPackage [
 	"Pharo gives a comment to the manifests it creates, to ask for a real one."
 
 	^ aPackage packageComment isEmptyOrNil not and: [ (aPackage packageComment includesSubstring: 'Please describe the package using the class comment') not ]
+]
+
+{ #category : 'checks - abstraction' }
+ChanelManualChecks >> isAbstractMethodsAlwaysFalse [
+	"On the class side, self class is a metaclass. It is never the class, so the class is not abstract."
+
+	^ (self classes collect: #class)
+		  select: [ :side |
+			  (side includesSelector: #isAbstract) and: [ (side >> #isAbstract) ast allChildren anySatisfy: [ :node | node isMessage and: [ node selector = #class and: [ node receiver isSelfVariable ] ] ] ] ]
+		  thenCollect: [ :side | self nameOf: #isAbstract in: side ]
 ]
 
 { #category : 'testing' }
