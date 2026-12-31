@@ -86,6 +86,18 @@ ChanelRemoveUnusedNodesFromASTCleanerTest >> testRemoveUselessBlock [
 ]
 
 { #category : 'tests' }
+ChanelRemoveUnusedNodesFromASTCleanerTest >> testRemoveUselessBlockWithArguments [
+
+	self assert: '[ :item :index | item foo: index ]. ^1' isRewrittenAs: '^1'
+]
+
+{ #category : 'tests' }
+ChanelRemoveUnusedNodesFromASTCleanerTest >> testRemoveUselessBlockWithUselessStatement [
+
+	self assert: '[ :item | item. item foo ]. ^1' isRewrittenAs: '^1'
+]
+
+{ #category : 'tests' }
 ChanelRemoveUnusedNodesFromASTCleanerTest >> testRemoveUselessBoolean [
 	self
 		assert:
