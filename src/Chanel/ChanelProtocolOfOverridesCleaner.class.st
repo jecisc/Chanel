@@ -4,7 +4,7 @@ Description
 
 I am a cleaner moving the overrides to the protocol of the method they override, so that a method is in the same protocol in a whole hierarchy.
 
-I use as references only the methods of the packages to clean. A method overriding one of another project, such as `Object>>#printOn:`, keeps its protocol because the project can have a better one.
+The overridden method can be in another project, such as `Object>>#printOn:`. The project to clean can have a better protocol, so the report asks to check these moves when the old protocol is a common one. I do not follow the protocols for deprecated methods.
 
 The other cleaners of protocols run before me: a method they moved is the reference for its overrides.
 
@@ -32,11 +32,12 @@ ChanelProtocolOfOverridesCleaner class >> describe: aCleanerReport on: aStream [
 
 { #category : 'reporting' }
 ChanelProtocolOfOverridesCleaner class >> describeWorkLeftIn: aReport on: aStream [
-	"The cleaner does not follow the protocols of methods that are not in the packages to clean, because they may not follow the conventions of the project."
+	"The cleaner does not follow the protocols for deprecated methods, and the project can have a better one."
 
 	| overrides |
 	overrides := aReport currentStates values select: [ :state | self isInAnotherProtocolThanItsOverriddenMethod: state notIn: aReport packages ].
-	aStream << 'Overrides of methods outside of the packages, in another protocol: ' << overrides size printString.
+	overrides ifEmpty: [ ^ self ].
+	aStream << 'Overrides of methods outside of the packages, left in another protocol: ' << overrides size printString.
 	aStream lf.
 	overrides := overrides groupedBy: [ :state | self descriptionOf: state overriddenMethod ].
 	overrides keys sorted do: [ :overridden |
@@ -65,6 +66,16 @@ ChanelProtocolOfOverridesCleaner class >> isInAnotherProtocolThanItsOverriddenMe
 	(aCollectionOfPackages includes: overriddenMethod package) ifTrue: [ ^ false ].
 	(method isExtension or: [ method isTestMethod or: [ overriddenMethod isExtension or: [ method isIgnoredByCleaner: self ] ] ]) ifTrue: [ ^ false ].
 	^ overriddenMethod protocolName ~= aMethodState protocolName
+]
+
+{ #category : 'reporting' }
+ChanelProtocolOfOverridesCleaner class >> reasonToCheck: aMethodChange in: aReport [
+	"The other projects may not follow the conventions of this one. The common protocols are the ones that the most often fit better than theirs."
+
+	(aReport packages includes: aMethodChange newState overriddenMethod package) ifTrue: [ ^ nil ].
+	^ (#( accessing testing ) includes: aMethodChange oldState protocolName)
+		  ifTrue: [ 'the old protocol can fit better than the one of the other project' ]
+		  ifFalse: [ nil ]
 ]
 
 { #category : 'accessing' }
@@ -98,7 +109,8 @@ ChanelProtocolOfOverridesCleaner >> cleanProtocolOf: aMethod [
 
 { #category : 'testing' }
 ChanelProtocolOfOverridesCleaner >> isReference: aMethod [
-	"The protocol of an extension is the name of a package. The protocol of a method that is not in the packages to clean may not follow the conventions of the project."
+	"The protocol of an extension is the name of a package. A protocol for deprecated methods speaks only of the overridden method."
 
-	^ (self configuration packages includes: aMethod package) and: [ aMethod isExtension not and: [ aMethod protocolName ~= #'as yet unclassified' ] ]
+	aMethod isExtension ifTrue: [ ^ false ].
+	^ #( 'as yet unclassified' 'deprecated' 'toremove' ) noneSatisfy: [ :name | aMethod protocolName includesSubstring: name caseSensitive: false ]
 ]

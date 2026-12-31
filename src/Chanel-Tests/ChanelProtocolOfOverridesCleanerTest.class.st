@@ -42,13 +42,14 @@ ChanelProtocolOfOverridesCleanerTest >> testDoesNotUpdateIfOverriddenMethodIsAnE
 ]
 
 { #category : 'tests' }
-ChanelProtocolOfOverridesCleanerTest >> testDoesNotUpdateIfOverriddenMethodIsNotInTheCleanedPackages [
+ChanelProtocolOfOverridesCleanerTest >> testDoesNotUpdateIfOverriddenMethodIsDeprecated [
 
-	class compile: 'printOn: aStream' classified: 'random'.
+	class compile: 'method ^ 1' classified: 'accessing - deprecated'.
+	subclass compile: 'method ^ 2' classified: 'random'.
 
 	self runCleaner.
 
-	self assert: (class >> #printOn:) protocolName equals: 'random'
+	self assert: (subclass >> #method) protocolName equals: 'random'
 ]
 
 { #category : 'tests' }
@@ -84,6 +85,16 @@ ChanelProtocolOfOverridesCleanerTest >> testDoesNotUpdateTestMethod [
 	self runCleaner.
 
 	self assert: (testSubclass >> #testMethod) protocolName equals: 'tests - special'
+]
+
+{ #category : 'tests' }
+ChanelProtocolOfOverridesCleanerTest >> testOverrideTakesTheProtocolOfAMethodOutsideOfTheCleanedPackages [
+
+	class compile: 'printOn: aStream' classified: 'random'.
+
+	self runCleaner.
+
+	self assert: (class >> #printOn:) protocolName equals: 'printing'
 ]
 
 { #category : 'tests' }

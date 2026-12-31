@@ -66,6 +66,7 @@ When there are changes to check, the report ends with the path of a file with th
 | the temporary can be there on purpose in a test | The unread temporary is what the test is about |
 | the node can be a tag, or have an effect | The literal marks the method, or its evaluation does something |
 | the removed method has a comment | The comment says something that the superclass or the trait does not |
+| the old protocol can fit better | The project puts its similar methods in the old protocol |
 
 When you put code back in a method that still exists, protect the method, so that the next cleaning keeps it. Name only the cleaner of the change, because `<ignoreChanel>` stops all of them:
 
@@ -92,7 +93,7 @@ For a class-instance variable, put `ignoreUnusedVariables:` in a method of the c
 These parts of the report need your decision too:
 
 - **Renamed test class**: replace its old name in the strings and in the files of the repository, such as the CI.
-- **Overrides of methods outside of the packages**: move them to the protocol of the method they override, unless the project has a protocol that fits better.
+- **Overrides of methods outside of the packages, left in another protocol**: the overridden method is deprecated. Look if the override is still needed.
 - **Unused variables, not removed because a literal has their name**: look at how the literal is used. If the variable is used by name, protect it with the pragma. Otherwise, remove it.
 
 The reasons behind each rule are in the [documentation of the cleaners](https://github.com/jecisc/Chanel/blob/master/resources/doc/documentation.md).
