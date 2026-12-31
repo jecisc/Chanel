@@ -41,7 +41,7 @@ Run the groups in this order, because some prepare the next ones:
 | `protocols` | Standard protocols, unclassified methods, protocols of the overrides |
 | `expressions` | Aliases, negations, checks on nil and on emptiness, fused messages on collections |
 | `tests` | Assertions, names of the test classes |
-| `conditionals` | Returns, assignments and useless branches in conditionals |
+| `conditionals` | Returns, assignments and useless branches in conditionals, minimum and maximum |
 | `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
 | `deadCode` | Unread temporaries, unused nodes, unnecessary returns of self, duplicated methods, unused variables |
 
@@ -59,6 +59,8 @@ When there are changes to check, the report ends with the path of a file with th
 | the collection can contain nil | The collection can contain `nil`, and the block can return true for it |
 | can receive Float nan | The numbers can be `Float nan`, such as the result of a computation on data |
 | the receiver was evaluated twice | The receiver changes something, such as `stream next` |
+| the values can be something else than numbers | The values can be strings, points, or objects that do not understand `min:` |
+| a value was evaluated twice | The value changes something, such as `stream next` |
 | the super call can be missing on purpose | A comment says so, or the method of the superclass must not run |
 | #initialize can be a reset | `initialize` is sent to existing objects, or nil replaces a value set by a superclass |
 | the temporary can be there on purpose in a test | The unread temporary is what the test is about |

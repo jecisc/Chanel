@@ -36,6 +36,7 @@ This page will list the cleanings produced by Chanel and explain the possible ca
     + [Fused messages](#fused-messages)
     + [Extract return from conditionals](#extract-return-from-conditionals)
     + [Extract assignations from conditionals](#extract-assignations-from-conditionals)
+    + [Minimum and maximum](#minimum-and-maximum)
     + [Condense sources](#condense-sources)
 
 ## Quick start
@@ -149,7 +150,7 @@ Run the groups in this order, because some prepare the next ones. `ChanelAbstrac
 | `protocols` | Standard protocols, unclassified methods, protocols of the overrides |
 | `expressions` | Aliases, negations, checks on nil and on emptiness, fused messages on collections |
 | `tests` | Assertions, names of the test classes |
-| `conditionals` | Returns, assignments and useless branches in conditionals |
+| `conditionals` | Returns, assignments and useless branches in conditionals, minimum and maximum |
 | `initialization` | `super` calls and nil assignments in `initialize`, `setUp` and `tearDown` |
 | `deadCode` | Unread temporaries, unused nodes, unnecessary returns of self, duplicated methods, unused variables |
 
@@ -932,6 +933,33 @@ List of supported conditionals:
 
 *Warnings:*
 This cleaning should not have any counter indication.
+
+### Minimum and maximum
+
+*Cleaner:* `ChanelMinMaxCleaner`
+
+Chanel replaces the comparisons that compute a minimum or a maximum by `min:` or `max:`. Here is the list of rewrites. The comparisons with `<=` and `>=`, and the conditionals with `ifFalse:`, are replaced in the same way:
+
+| Original | Transformation |
+| ------------- | ------------- |
+| `x < y ifTrue: [ x ] ifFalse: [ y ]` | `x min: y` |
+| `x < y ifTrue: [ y ] ifFalse: [ x ]` | `x max: y` |
+| `x > y ifTrue: [ x ] ifFalse: [ y ]` | `x max: y` |
+| `x > y ifTrue: [ y ] ifFalse: [ x ]` | `x min: y` |
+| `x < y ifTrue: [ x := y ]` | `x := x max: y` |
+| `x > y ifTrue: [ x := y ]` | `x := x min: y` |
+
+*Conditions for the cleanings to by applied:*
+- Can be applied on any classes and traits.
+- A pattern from the list above match.
+- When the branch assigns the variable, nobody uses the value of the conditional.
+- The method is not named `min:` or `max:`, because the two methods could call each other without end.
+
+*Warnings:*
+This cleaning can cause trouble if:
+- The values are not numbers. On a string, `min:` expects a block, and on a point it compares each coordinate. The report marks the changes when none of the values is a number of the code.
+- A value has side effects, such as `stream next`. It was evaluated twice, and it is now evaluated once. The report marks these changes too.
+- A value can be `Float nan`, or the two values are equal but of different classes, such as `1` and `1.0`. The result can then be the other value.
 
 ### Condense sources
 
