@@ -177,6 +177,9 @@ Abstract methods not implemented (1): MyNode>>#accept:
 | Check | What it lists |
 |---|---|
 | Classes without comment | All the classes and traits, except the test classes |
+| Class comments with unknown names | The class comments that name something that is not a class, a method, a variable or a project of the image, with these names. A word is a name if it begins with `#` or has an uppercase letter inside |
+| Class comments without some of the variables | The class comments that speak about variables but miss some of them, with the missing ones |
+| Classes with the same comment | The classes whose comment is the same as the one of another class, except the test classes. It is often a copy that nobody updated |
 | Packages without comment | The packages whose manifest has no comment |
 | Classes at the root of their package | The classes without a package tag, except the baselines |
 | Methods beginning with is or has outside of the protocol testing | The methods such as `#isEmpty` or `#hasChildren` that return a value, with their protocol. The private methods, the extensions, and the overrides in the protocol of the method they override are not listed |
@@ -186,6 +189,8 @@ Abstract methods not implemented (1): MyNode>>#accept:
 | Variables used only by accessors without senders | The variables that only their own accessors use, when nothing in the image sends these accessors. Another project can still use them |
 
 A result is not always a problem. For example, an abstract class of a framework can have no subclass in the project.
+
+The checks of the class comments do not find all the outdated ones: a comment can be wrong and name only things that exist.
 
 This class is in the package `Chanel-Tooling`, which holds what helps tools to use *Chanel*, such as the skills of AI agents. Load it with the group `Tooling` of the baseline. The group `Core` does not have it.
 
