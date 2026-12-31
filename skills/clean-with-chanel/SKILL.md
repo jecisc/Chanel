@@ -64,6 +64,7 @@ When there are changes to check, the report ends with the path of a file with th
 | the super call can be missing on purpose | A comment says so, or the method of the superclass must not run |
 | #initialize can be a reset | `initialize` is sent to existing objects, or nil replaces a value set by a superclass |
 | the temporary can be there on purpose in a test | The unread temporary is what the test is about |
+| the message left from the assignment can be without effect | Never. Remove the message if it only reads something |
 | the node can be a tag, or have an effect | The literal marks the method, or its evaluation does something |
 | the removed method has a comment | The comment says something that the superclass or the trait does not |
 

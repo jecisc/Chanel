@@ -596,6 +596,8 @@ The expression assigned to the temporary is kept because it can have an effect. 
 *Warnings:*
 This might remove methods that were intentionally created with the flaw for testing purpose.
 
+The message left from the assignment can be without effect, such as `self name`. *Chanel* cannot know it, so the [report](#clean-by-groups-and-get-a-report) marks these methods with `CHECK`. Remove the message by hand when it only reads something.
+
 ### Remove unused variables
 
 *Cleaner:* `ChanelUnusedVariablesCleaner`

@@ -21,9 +21,12 @@ ChanelUnreadTemporaryCleaner class >> group [
 { #category : 'reporting' }
 ChanelUnreadTemporaryCleaner class >> reasonToCheck: aMethodChange in: aReport [
 
-	^ aMethodChange oldState methodClass instanceSide isTestCase
-		  ifTrue: [ 'the temporary can be there on purpose in a test' ]
-		  ifFalse: [ nil ]
+	| oldMessages |
+	aMethodChange oldState methodClass instanceSide isTestCase ifTrue: [ ^ 'the temporary can be there on purpose in a test' ].
+	oldMessages := aMethodChange oldState messagesWithUnusedAnswer.
+	^ (aMethodChange newState messagesWithUnusedAnswer allSatisfy: [ :message | oldMessages includes: message ])
+		  ifTrue: [ nil ]
+		  ifFalse: [ 'the message left from the assignment can be without effect' ]
 ]
 
 { #category : 'accessing' }

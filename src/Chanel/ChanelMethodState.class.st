@@ -32,6 +32,15 @@ ChanelMethodState class >> on: aCompiledMethod [
 		  yourself
 ]
 
+{ #category : 'accessing' }
+ChanelMethodState >> ast [
+	"I do not use the AST of the method because the cleaners modify it."
+
+	^ self methodClass compiler
+		  source: sourceCode;
+		  parse
+]
+
 { #category : 'testing' }
 ChanelMethodState >> hasComment [
 
@@ -46,11 +55,15 @@ ChanelMethodState >> hasSameCodeAs: aMethodState [
 
 { #category : 'accessing' }
 ChanelMethodState >> messages [
-	"I do not use the AST of the method because the cleaners modify it."
 
-	^ (self methodClass compiler
-		   source: sourceCode;
-		   parse) allChildren select: #isMessage
+	^ self ast allChildren select: #isMessage
+]
+
+{ #category : 'accessing' }
+ChanelMethodState >> messagesWithUnusedAnswer [
+	"The last message of a block is included, although the answer of the block can be used."
+
+	^ self ast allChildren select: [ :node | (node isMessage or: [ node isCascade ]) and: [ node parent isSequence ] ]
 ]
 
 { #category : 'accessing' }
