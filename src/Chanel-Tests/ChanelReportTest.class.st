@@ -366,14 +366,34 @@ ChanelReportTest >> testUnknownGroupIsRefused [
 ]
 
 { #category : 'tests' }
-ChanelReportTest >> testUnreadTemporaryIsToCheckOnlyInTests [
+ChanelReportTest >> testUnreadTemporaryIsToCheckInTests [
 
 	| testClass |
-	class compile: 'notToCheck | temporary | temporary := self foo. ^ 1' classified: 'accessing'.
 	testClass := self createTestCaseNamed: #ChanelReportFakeTest.
-	testClass compile: 'testToCheck | temporary | temporary := self foo. self assert: true' classified: 'tests'.
+	testClass compile: 'testToCheck | temporary | temporary := 1. self assert: true' classified: 'tests'.
 
 	self assertNamesToCheck: { 'ChanelReportFakeTest>>#testToCheck' } in: (self runGroup: #deadCode)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testUnreadTemporaryWithAMessageIsToCheck [
+
+	| report |
+	class compile: 'method | temporary | self bar. temporary := self foo. ^ 1' classified: 'accessing'.
+
+	report := self runGroup: #deadCode.
+	self assertNamesToCheck: { (class name , '>>#method') } in: report.
+	self assert: (report contents includesSubstring: 'the message left from the assignment can be without effect')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testUnreadTemporaryWithoutMessageIsNotToCheck [
+
+	| report |
+	class compile: 'method | temporary | self bar. temporary := 1. ^ 1' classified: 'accessing'.
+
+	report := self runGroup: #deadCode.
+	self deny: (report contents includesSubstring: 'the message left from the assignment can be without effect')
 ]
 
 { #category : 'tests' }
