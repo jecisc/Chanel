@@ -90,7 +90,9 @@ ChanelManualChecks >> checks [
 		  ('Packages without comment' -> self packagesWithoutComment).
 		  ('Classes at the root of their package' -> self classesAtPackageRoot).
 		  ('Methods beginning with is or has outside of the protocol testing' -> self methodsOutsideOfTesting).
+		  ('Methods in the protocol testing that do not return a boolean' -> self testingMethodsWithoutBoolean).
 		  ('Classes not marked abstract' -> self classesNotMarkedAbstract).
+		  ('Methods isAbstract that are always false' -> self isAbstractMethodsAlwaysFalse).
 		  ('Abstract methods not implemented' -> self abstractMethodsNotImplemented).
 		  ('Abstract methods not declared' -> self abstractMethodsNotDeclared).
 		  ('Variables used only by accessors without senders' -> self variablesOnlyInUnsentAccessors) }
@@ -195,6 +197,23 @@ ChanelManualChecks >> definedClasses [
 ]
 
 { #category : 'testing' }
+ChanelManualChecks >> hasComment: aPackage [
+	"Pharo gives a comment to the manifests it creates, to ask for a real one."
+
+	^ aPackage packageComment isEmptyOrNil not and: [ (aPackage packageComment includesSubstring: 'Please describe the package using the class comment') not ]
+]
+
+{ #category : 'checks - abstraction' }
+ChanelManualChecks >> isAbstractMethodsAlwaysFalse [
+	"On the class side, self class is a metaclass. It is never the class, so the class is not abstract."
+
+	^ (self classes collect: #class)
+		  select: [ :side |
+			  (side includesSelector: #isAbstract) and: [ (side >> #isAbstract) ast allChildren anySatisfy: [ :node | node isMessage and: [ node selector = #class and: [ node receiver isSelfVariable ] ] ] ] ]
+		  thenCollect: [ :side | self nameOf: #isAbstract in: side ]
+]
+
+{ #category : 'testing' }
 ChanelManualChecks >> isInProtocolOfOverriddenMethod: aMethod [
 
 	| superclass overriddenMethod |
@@ -247,6 +266,15 @@ ChanelManualChecks >> knownNames [
 			  knownNames ]
 ]
 
+{ #category : 'private' }
+ChanelManualChecks >> localMethodsSelect: aBlock [
+
+	^ self definedClasses flatCollect: [ :class |
+			  {
+				  class.
+				  class class } flatCollect: [ :side | side localMethods asArray select: aBlock ] ]
+]
+
 { #category : 'testing' }
 ChanelManualChecks >> looksAbstract: aClass [
 
@@ -266,13 +294,7 @@ ChanelManualChecks >> looksLikeCode: aString [
 ChanelManualChecks >> methodsOutsideOfTesting [
 	"Return the methods whose name begins with is or has and that seem to answer a boolean, but that are not in the protocol testing. I ignore the overrides that follow the protocol of the method they override."
 
-	^ self definedClasses flatCollect: [ :class |
-			  {
-				  class.
-				  class class } flatCollect: [ :side |
-					  side localMethods asArray
-						  select: [ :method | self shouldBeInTesting: method ]
-						  thenCollect: [ :method | (self nameOf: method selector in: side) , ' [' , method protocolName , ']' ] ] ]
+	^ (self localMethodsSelect: [ :method | self shouldBeInTesting: method ]) collect: [ :method | (self nameOf: method selector in: method methodClass) , ' [' , method protocolName , ']' ]
 ]
 
 { #category : 'private' }
@@ -291,8 +313,14 @@ ChanelManualChecks >> packages: aCollectionOfPackages [
 ChanelManualChecks >> packagesWithoutComment [
 
 	^ packages
-		  select: [ :package | package packageComment isEmptyOrNil ]
+		  reject: [ :package | self hasComment: package ]
 		  thenCollect: [ :package | package name ]
+]
+
+{ #category : 'testing' }
+ChanelManualChecks >> returnsOtherLiteralThanBoolean: aMethod [
+
+	^ aMethod ast allChildren anySatisfy: [ :node | node isReturn and: [ node value isLiteralNode and: [ (#( true false nil ) includes: node value value) not ] ] ]
 ]
 
 { #category : 'testing' }
@@ -304,9 +332,11 @@ ChanelManualChecks >> returnsValue: aMethod [
 
 { #category : 'private' }
 ChanelManualChecks >> selectorsInAllSubclassesOf: aClass [
-	"The tests are not a part of the protocol that the subclasses share."
+	"The tests are not a part of the protocol that the subclasses share. The methods that come from a trait are the protocol of the trait."
 
-	^ (aClass subclasses first selectors reject: [ :selector | selector beginsWith: 'test' ]) select: [ :selector | aClass subclasses allSatisfy: [ :subclass | subclass includesSelector: selector ] ]
+	| selectors |
+	selectors := aClass subclasses collect: [ :subclass | subclass localMethods collect: #selector as: Set ] as: Array.
+	^ (selectors reduce: [ :common :others | common intersection: others ]) reject: [ :selector | selector beginsWith: 'test' ]
 ]
 
 { #category : 'private' }
@@ -330,6 +360,14 @@ ChanelManualChecks >> shouldBeInTesting: aMethod [
 	(aMethod isExtension or: [ aMethod isTestMethod ]) ifTrue: [ ^ false ].
 	(self isNamedLikeTestingMethod: aMethod selector) ifFalse: [ ^ false ].
 	^ (self returnsValue: aMethod) and: [ (self isInProtocolOfOverriddenMethod: aMethod) not ]
+]
+
+{ #category : 'checks - organization' }
+ChanelManualChecks >> testingMethodsWithoutBoolean [
+	"Return the methods of the protocol testing that return a literal other than a boolean. I ignore the overrides that follow the protocol of the method they override, and nil because it can be the answer of a method that is not finished."
+
+	^ (self localMethodsSelect: [ :method | method protocolName = #testing and: [ (self returnsOtherLiteralThanBoolean: method) and: [ (self isInProtocolOfOverriddenMethod: method) not ] ] ]) collect: [
+		  :method | self nameOf: method selector in: method methodClass ]
 ]
 
 { #category : 'private' }

@@ -66,6 +66,18 @@ ChanelManualChecksTest >> testAbstractMethodNotDeclared [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testAbstractMethodNotDeclaredIgnoresMethodsOfTraits [
+
+	| trait |
+	trait := self createTraitNamed: #ChanelFakeTrait.
+	trait compile: 'foo
+	^ 1'.
+	(self createSubclass: 'One') setTraitComposition: trait asTraitComposition.
+	(self createSubclass: 'Two') setTraitComposition: trait asTraitComposition.
+	self assertEmpty: self checks abstractMethodsNotDeclared
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testAbstractMethodNotImplemented [
 
 	| subclass |
@@ -210,6 +222,17 @@ ChanelManualChecksTest >> testExtensionCanBeOutsideOfTesting [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testIsAbstractMethodAlwaysFalse [
+
+	self markAbstract: class.
+	self assertEmpty: self checks isAbstractMethodsAlwaysFalse.
+
+	class class compile: 'isAbstract
+	^ self class = ' , class name.
+	self assert: self checks isAbstractMethodsAlwaysFalse asArray equals: { (class name , ' class>>#isAbstract') }
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testManifestIsIgnored [
 
 	package packageComment: 'I have a comment'.
@@ -284,6 +307,13 @@ ChanelManualChecksTest >> testOverrideInProtocolOfOverriddenMethodCanBeOutsideOf
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testPackageWithDefaultComment [
+
+	package packageComment: TheManifestBuilder manifestClassComment.
+	self assert: self checks packagesWithoutComment asArray equals: { package name }
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testPackageWithoutComment [
 
 	self assert: self checks packagesWithoutComment asArray equals: { package name }.
@@ -321,6 +351,39 @@ ChanelManualChecksTest >> testTestClassDoesNotNeedComment [
 	self createTestCaseNamed: #ChanelFakeWithoutCommentTest.
 
 	self assertEmpty: self checks classesWithoutComment
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testTestingMethodWithoutBoolean [
+
+	class
+		compile: 'priority
+	^ 3'
+		classified: 'testing';
+		compile: 'level
+	^ 3'
+		classified: 'accessing';
+		compile: 'isFoo
+	^ true'
+		classified: 'testing';
+		compile: 'isBar
+	^ self foo = 3'
+		classified: 'testing'.
+	self assert: self checks testingMethodsWithoutBoolean asArray equals: { (class name , '>>#priority') }
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testTestingMethodWithoutBooleanCanFollowOverriddenMethod [
+
+	class
+		compile: 'priority
+	^ self subclassResponsibility'
+		classified: 'testing'.
+	(self createSubclass: 'One')
+		compile: 'priority
+	^ 1'
+		classified: 'testing'.
+	self assertEmpty: self checks testingMethodsWithoutBoolean
 ]
 
 { #category : 'tests' }
