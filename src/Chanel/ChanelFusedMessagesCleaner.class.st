@@ -20,6 +20,7 @@ Class {
 { #category : 'reporting' }
 ChanelFusedMessagesCleaner class >> describeWorkLeftIn: aReport on: aStream [
 
+	(aReport hasChangesToCheckFrom: { self }) ifFalse: [ ^ self ].
 	self fusedSelectors keys asArray sorted do: [ :selector |
 			(self partialCollectionClassesFor: selector in: aReport) ifNotEmpty: [ :classes |
 					aStream << 'Classes that understand ' << (self fusedSelectors at: selector) << ' but not ' << selector << ': ' << (', ' join: (classes collect: #name) asArray sorted).
@@ -54,7 +55,7 @@ ChanelFusedMessagesCleaner class >> group [
 
 { #category : 'reporting' }
 ChanelFusedMessagesCleaner class >> partialCollectionClassesFor: aSelector in: aReport [
-	"Return the classes of the packages that implement the message I replace, but do not understand the one I introduce."
+	"Return the reachable classes that implement the message I replace, but do not understand the one I introduce."
 
 	^ aReport classesImplementing: (self fusedSelectors at: aSelector) withoutUnderstanding: aSelector
 ]

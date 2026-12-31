@@ -17,6 +17,9 @@ Class {
 { #category : 'reporting' }
 ChanelEmptyConditionalSimplifierCleaner class >> describeWorkLeftIn: aReport on: aStream [
 
+	(aReport hasChangesToCheckFrom: {
+			 self.
+			 ChanelMethodAliasesCleaner }) ifFalse: [ ^ self ].
 	aReport partialCollectionClasses ifNotEmpty: [ :classes |
 			aStream << 'Classes that do not understand all of ' << (', ' join: aReport messagesOnEmptiness) << ': ' << (', ' join: (classes collect: #name) asArray sorted).
 			aStream lf ]

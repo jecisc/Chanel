@@ -399,7 +399,7 @@ ifEmpty: aBlock
 *Warnings:*
 This cleaner might introduce problems in two cases:
 - You project works on multiple smalltalks with different APIs
-- You have your own objects implementing #isEmpty or #isNotEmpty but not the conditionals. 
+- You have your own objects implementing #isEmpty or #isNotEmpty but not the conditionals, or you use a library that has some. The report marks the changes when a class like this is in the cleaned packages, or in a library that the cleaned code uses.
 
 ### Exists conditional simplifications
 
@@ -422,7 +422,7 @@ Chanel simplifies the conditionals on the existence of a file. Here is the list 
 - Does not apply if the application of the pattern would cause an infinit loop.
 
 *Warnings:*
-This cleaning can cause trouble if the receiver understands `exists` but is not a file, such as a `LGitRepository`. The report marks the changes when one of the cleaned classes is like this.
+This cleaning can cause trouble if the receiver understands `exists` but is not a file, such as a `LGitRepository`. The report marks the changes when a class like this is in the cleaned packages, or in a library that the cleaned code uses.
 
 ### Cut conditionals branches
 
@@ -906,7 +906,7 @@ Chanel replaces two messages on a collection by one message that does both. The 
 *Warnings:*
 This cleaning can cause trouble if:
 - The collection contains `nil`. When `detect:ifNone:` finds it, `isNil` returns true, but `noneSatisfy:` returns false. The report marks these changes with `CHECK`.
-- The receiver is not a real collection and does not understand the new message, such as a class that implements `select:` but not `count:`. The report marks the changes when one of the cleaned classes is like this.
+- The receiver is not a real collection and does not understand the new message, such as a class that implements `select:` but not `count:`. The report marks the changes when a class like this is in the cleaned packages, or in a library that the cleaned code uses.
 
 ### Creation of collections
 
