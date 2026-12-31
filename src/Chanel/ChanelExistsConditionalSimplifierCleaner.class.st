@@ -16,7 +16,7 @@ Class {
 
 { #category : 'reporting' }
 ChanelExistsConditionalSimplifierCleaner class >> classesWithoutConditionalsIn: aReport [
-	"Return the classes of the packages that implement #exists, but do not understand all the messages I introduce."
+	"Return the reachable classes that implement #exists, but do not understand all the messages I introduce."
 
 	^ (#( ifExists: ifAbsent: ifExists:ifAbsent: ) flatCollect: [ :selector | (aReport classesImplementing: #exists withoutUnderstanding: selector) asArray ]) asSet
 ]
@@ -24,6 +24,7 @@ ChanelExistsConditionalSimplifierCleaner class >> classesWithoutConditionalsIn: 
 { #category : 'reporting' }
 ChanelExistsConditionalSimplifierCleaner class >> describeWorkLeftIn: aReport on: aStream [
 
+	(aReport hasChangesToCheckFrom: { self }) ifFalse: [ ^ self ].
 	(self classesWithoutConditionalsIn: aReport) ifNotEmpty: [ :classes |
 			aStream << 'Classes that understand exists but not ifExists:, ifAbsent: or ifExists:ifAbsent:: ' << (', ' join: (classes collect: #name) asArray sorted).
 			aStream lf ]

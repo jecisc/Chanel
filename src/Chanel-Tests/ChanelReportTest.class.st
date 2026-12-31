@@ -13,6 +13,19 @@ ChanelReportTest >> assertNamesToCheck: aCollectionOfNames in: aReport [
 ]
 
 { #category : 'helpers' }
+ChanelReportTest >> compileInExtensionPackage: aString [
+	"Compile a method in a class of a package that is not cleaned."
+
+	| library |
+	library := Object classInstaller make: [ :builder |
+			           builder
+				           superclass: Object;
+				           name: #ChanelReportLibraryFake;
+				           package: extensionPackage name ].
+	library compile: aString classified: 'testing'
+]
+
+{ #category : 'helpers' }
 ChanelReportTest >> runGroup: aSymbol [
 
 	^ ChanelReport new
@@ -28,6 +41,19 @@ ChanelReportTest >> setUp [
 
 	super setUp.
 	class := self createDefaultClass
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testAliasUnknownFromAClassOfAUsedPackageIsToCheck [
+	"The receiver comes from a package that is not cleaned, but the cleaned code uses this package."
+
+	| report |
+	self compileInExtensionPackage: 'isEmpty ^ true'.
+	class compile: 'toCheck ^ ChanelReportLibraryFake new notEmpty' classified: 'accessing'.
+
+	report := self runGroup: #expressions.
+	self assertNamesToCheck: { (class name , '>>#toCheck') } in: report.
+	self assert: (report contents includesSubstring: 'ChanelReportLibraryFake')
 ]
 
 { #category : 'tests' }
@@ -73,11 +99,38 @@ ChanelReportTest >> testChangeToCheckKeepsTheCodeBeforeAllTheCleaners [
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testClassesOfAUsedPackageAreNotListedWithoutChangeToCheck [
+
+	self compileInExtensionPackage: 'isEmpty ^ true'.
+	class compile: 'foo ^ ChanelReportLibraryFake new' classified: 'accessing'.
+
+	self deny: ((self runGroup: #expressions) contents includesSubstring: 'ChanelReportLibraryFake')
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testClassifiedMethodsAreNamed [
 
 	class compile: 'asItems ^ 1'.
 
 	self assert: ((self runGroup: #protocols) contents includesSubstring: class name , '>>#asItems -> converting')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testEmptyConditionalUnknownFromAClassOfAUsedPackageIsToCheck [
+
+	self compileInExtensionPackage: 'isEmpty ^ true'.
+	class compile: 'toCheck | log | log := ChanelReportLibraryFake new. log isEmpty ifTrue: [ self foo ] ifFalse: [ log bar ]' classified: 'accessing'.
+
+	self assertNamesToCheck: { (class name , '>>#toCheck') } in: (self runGroup: #expressions)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testExistsOfAClassOfAUsedPackageIsToCheck [
+
+	self compileInExtensionPackage: 'exists ^ true'.
+	class compile: 'toCheck ChanelReportLibraryFake new exists ifTrue: [ self foo ]' classified: 'accessing'.
+
+	self assertNamesToCheck: { (class name , '>>#toCheck') } in: (self runGroup: #expressions)
 ]
 
 { #category : 'tests' }
@@ -158,6 +211,17 @@ ChanelReportTest >> testMinOfUnknownValuesIsToCheck [
 ChanelReportTest >> testNegatedComparisonIsToCheck [
 
 	class compile: 'toCheck ^ (self items < 3) not' classified: 'accessing'.
+
+	self assertNamesToCheck: { (class name , '>>#toCheck') } in: (self runGroup: #expressions)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNewMessageAlreadySentToAnotherReceiverIsToCheck [
+	"The method sends #ifEmpty: before the cleaning, but not to the same receiver."
+
+	class
+		compile: 'isEmpty ^ true' classified: 'testing';
+		compile: 'toCheck self items ifEmpty: [ ^ self ]. self isEmpty ifTrue: [ self foo ] ifFalse: [ self bar ]' classified: 'accessing'.
 
 	self assertNamesToCheck: { (class name , '>>#toCheck') } in: (self runGroup: #expressions)
 ]

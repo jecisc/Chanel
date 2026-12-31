@@ -18,7 +18,8 @@ I run the default cleaners of one group on packages, and I report the changes th
 - **cleanerReports** (`Collection of ChanelCleanerReport`): the result of each cleaner, in the order they ran.
 - **startStates** (`Dictionary of String to ChanelMethodState`): the methods before the first cleaner, by name.
 - **currentStates** (`Dictionary of String to ChanelMethodState`): the methods after the last cleaner that ran, by name.
-- **partialCollectionClasses** (`Set of Class`): the classes of the packages that check emptiness, but do not understand all the messages that the cleaners can introduce.
+- **reachableClasses** (`Set of Class`): the classes, on both sides, whose instances the cleaned code can receive. They come from the packages to clean and from the packages of the classes that the code references.
+- **partialCollectionClasses** (`Set of Class`): the reachable classes that check emptiness, but do not understand all the messages that the cleaners can introduce.
 - **file** (`FileReference`): the file with the changes to check. It is `nil` when there is nothing to check, or when the file was not written.
 "
 Class {
@@ -32,7 +33,8 @@ Class {
 		'startStates',
 		'currentStates',
 		'partialCollectionClasses',
-		'file'
+		'file',
+		'reachableClasses'
 	],
 	#category : 'Chanel-Report',
 	#package : 'Chanel',
@@ -72,11 +74,33 @@ ChanelReport >> classNames [
 
 { #category : 'accessing' }
 ChanelReport >> classesImplementing: aSelector withoutUnderstanding: anotherSelector [
-	"Return the classes of the packages that implement the first message but do not understand the second one."
+	"Return the reachable classes that implement the first message but do not understand the second one."
 
-	^ (startStates values
-		   select: [ :state | state method selector = aSelector and: [ (state methodClass canUnderstand: anotherSelector) not ] ]
-		   thenCollect: #methodClass) asSet
+	^ reachableClasses select: [ :class | (class includesSelector: aSelector) and: [ (class canUnderstand: anotherSelector) not ] ]
+]
+
+{ #category : 'accessing' }
+ChanelReport >> collectPartialCollectionClasses [
+	"Return the reachable classes that implement a check on emptiness without understanding all the messages the cleaners can introduce."
+
+	^ reachableClasses select: [ :class |
+		  (#( isEmpty isNotEmpty notEmpty ) anySatisfy: [ :selector | class includesSelector: selector ]) and: [ (self messagesOnEmptiness allSatisfy: [ :selector | class canUnderstand: selector ]) not ] ]
+]
+
+{ #category : 'accessing' }
+ChanelReport >> collectReachableClasses [
+	"Return the classes that the receivers in the cleaned code can have: the ones of the packages, and the ones of the libraries that the code references. A library can return an instance of a class that the code does not name, so I take all the classes of its packages."
+
+	| methods usedPackages |
+	methods := startStates values collect: #method.
+	usedPackages := (methods flatCollect: [ :method | method referencedClasses asArray collect: #package ]) asSet.
+	^ (usedPackages asArray , packages asArray flatCollect: [ :package |
+				   package definedClasses asArray flatCollect: [ :class |
+							   {
+								   class.
+								   class class } ] ]) asSet
+		  addAll: (methods collect: #methodClass);
+		  yourself
 ]
 
 { #category : 'printing' }
@@ -140,6 +164,12 @@ ChanelReport >> group: aSymbol [
 	group := aSymbol
 ]
 
+{ #category : 'testing' }
+ChanelReport >> hasChangesToCheckFrom: aCollectionOfCleaners [
+
+	^ cleanerReports anySatisfy: [ :cleanerReport | (aCollectionOfCleaners includes: cleanerReport cleaner) and: [ cleanerReport changesToCheck isNotEmpty ] ]
+]
+
 { #category : 'initialization' }
 ChanelReport >> initialize [
 
@@ -156,11 +186,14 @@ ChanelReport >> messagesOnEmptiness [
 
 { #category : 'accessing' }
 ChanelReport >> messagesOnEmptinessSentIn: aMethodState [
+	"Return the selectors with their duplicates, because a method can already send a message that a cleaner introduces for another receiver."
 
-	| selectors |
-	selectors := aMethodState messages collect: #selector as: Set.
-	(selectors includes: #ifEmpty:ifNotEmpty:) ifTrue: [ selectors add: #ifEmpty: ].
-	^ selectors select: [ :selector | self messagesOnEmptiness includes: selector ]
+	^ aMethodState messages asArray
+		  collect: [ :message |
+				  message selector = #ifEmpty:ifNotEmpty:
+					  ifTrue: [ #ifEmpty: ]
+					  ifFalse: [ message selector ] ]
+		  thenSelect: [ :selector | self messagesOnEmptiness includes: selector ]
 ]
 
 { #category : 'accessing' }
@@ -212,30 +245,23 @@ ChanelReport >> partialCollectionClasses [
 ]
 
 { #category : 'accessing' }
-ChanelReport >> partialCollectionClassesIn: aCollectionOfMethodStates [
-	"Return the classes of the packages that implement a check on emptiness without understanding all the messages the cleaners can introduce."
-
-	| classes |
-	classes := (aCollectionOfMethodStates
-		            select: [ :state | #( isEmpty isNotEmpty notEmpty ) includes: state method selector ]
-		            thenCollect: #methodClass) asSet.
-	^ classes reject: [ :class | self messagesOnEmptiness allSatisfy: [ :selector | class canUnderstand: selector ] ]
-]
-
-{ #category : 'accessing' }
 ChanelReport >> reasonToCheckMessagesOnEmptinessIn: aMethodChange [
 
+	| oldMessages newMessages |
 	(partialCollectionClasses isEmpty or: [ aMethodChange isRemoval ]) ifTrue: [ ^ nil ].
-	^ ((self messagesOnEmptinessSentIn: aMethodChange newState) difference: (self messagesOnEmptinessSentIn: aMethodChange oldState))
-		  ifEmpty: [ nil ]
-		  ifNotEmpty: [ 'the receiver can be an instance of a class that does not understand the new message' ]
+	oldMessages := self messagesOnEmptinessSentIn: aMethodChange oldState.
+	newMessages := self messagesOnEmptinessSentIn: aMethodChange newState.
+	^ (newMessages anySatisfy: [ :selector | (newMessages occurrencesOf: selector) > (oldMessages occurrencesOf: selector) ])
+		  ifTrue: [ 'the receiver can be an instance of a class that does not understand the new message' ]
+		  ifFalse: [ nil ]
 ]
 
 { #category : 'running' }
 ChanelReport >> run [
 
 	startStates := currentStates := self methodStates.
-	partialCollectionClasses := self partialCollectionClassesIn: startStates values.
+	reachableClasses := self collectReachableClasses.
+	partialCollectionClasses := self collectPartialCollectionClasses.
 	cleanerReports := (Chanel sortCleaners: (ChanelAbstractCleaner defaultCleanersOfGroup: group)) collect: [ :cleaner | self runCleaner: cleaner ]
 ]
 
