@@ -211,6 +211,15 @@ ChanelReportTest >> testIgnoredOverridesOfMethodsOutsideOfThePackagesAreNotListe
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testMethodsStillUnclassifiedAreListed [
+
+	class compile: 'chanelUnknownSelector ^ 1'.
+	class compile: 'chanelIgnoredSelector <ignoreChanel> ^ 1'.
+
+	self assert: ((self runGroup: #protocols) contents includesSubstring: 'Methods still unclassified: ' , class name , '>>#chanelUnknownSelector' , String lf)
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testMinOfAMessageIsToCheck [
 
 	class compile: 'toCheck ^ self items next > 10 ifTrue: [ 10 ] ifFalse: [ self items next ]' classified: 'accessing'.

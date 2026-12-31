@@ -667,7 +667,7 @@ Chanel try to use the system method categorizer to classify unclassified methods
 - The protocol of the method needs to by `as yet unclassified`.
 
 *Warnings:*
-The system guesses the protocol, so check the result.
+The system guesses the protocol, so check the result. When it does not find one, the method stays unclassified and the [report](#clean-by-groups-and-get-a-report) lists it.
 
 
 ### Empty assertions
