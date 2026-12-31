@@ -196,6 +196,13 @@ ChanelManualChecks >> definedClasses [
 ]
 
 { #category : 'testing' }
+ChanelManualChecks >> hasComment: aPackage [
+	"Pharo gives a comment to the manifests it creates, to ask for a real one."
+
+	^ aPackage packageComment isEmptyOrNil not and: [ (aPackage packageComment includesSubstring: 'Please describe the package using the class comment') not ]
+]
+
+{ #category : 'testing' }
 ChanelManualChecks >> isInProtocolOfOverriddenMethod: aMethod [
 
 	| superclass overriddenMethod |
@@ -295,7 +302,7 @@ ChanelManualChecks >> packages: aCollectionOfPackages [
 ChanelManualChecks >> packagesWithoutComment [
 
 	^ packages
-		  select: [ :package | package packageComment isEmptyOrNil ]
+		  reject: [ :package | self hasComment: package ]
 		  thenCollect: [ :package | package name ]
 ]
 

@@ -296,6 +296,13 @@ ChanelManualChecksTest >> testOverrideInProtocolOfOverriddenMethodCanBeOutsideOf
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testPackageWithDefaultComment [
+
+	package packageComment: TheManifestBuilder manifestClassComment.
+	self assert: self checks packagesWithoutComment asArray equals: { package name }
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testPackageWithoutComment [
 
 	self assert: self checks packagesWithoutComment asArray equals: { package name }.
