@@ -131,6 +131,30 @@ ChanelReportTest >> testIgnoredOverridesOfMethodsOutsideOfThePackagesAreNotListe
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testMinOfAMessageIsToCheck [
+
+	class compile: 'toCheck ^ self items next > 10 ifTrue: [ 10 ] ifFalse: [ self items next ]' classified: 'accessing'.
+
+	self assert: ((self runGroup: #conditionals) contents includesSubstring: 'a value was evaluated twice, it can have side effects')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testMinOfANumberIsNotToCheck [
+
+	class compile: 'notToCheck: anObject ^ anObject > 10 ifTrue: [ 10 ] ifFalse: [ anObject ]' classified: 'accessing'.
+
+	self deny: ((self runGroup: #conditionals) contents includesSubstring: 'CHECK')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testMinOfUnknownValuesIsToCheck [
+
+	class compile: 'toCheck: anObject with: anotherObject ^ anObject > anotherObject ifTrue: [ anotherObject ] ifFalse: [ anObject ]' classified: 'accessing'.
+
+	self assert: ((self runGroup: #conditionals) contents includesSubstring: 'the values can be something else than numbers, such as strings or points')
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testNegatedComparisonIsToCheck [
 
 	class compile: 'toCheck ^ (self items < 3) not' classified: 'accessing'.

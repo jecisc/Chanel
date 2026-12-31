@@ -154,6 +154,14 @@ ChanelCleanersOrderTest >> testExtractassignationBeforeCutConditionals [
 ]
 
 { #category : 'tests' }
+ChanelCleanersOrderTest >> testMinMaxAfterReturnExtraction [
+
+	self assert: 'self size > 10 ifTrue: [ ^ 10 ] ifFalse: [ ^ self size ]' isRewrittenAs: '^self size min: 10' using: {
+			ChanelMinMaxCleaner.
+			ChanelExtractReturnFromAllBranchesCleaner }
+]
+
+{ #category : 'tests' }
 ChanelCleanersOrderTest >> testNilEqualityBeforeNilConditionals [
 	"The alias cleaner needs to run before the nil conditionals cleaner."
 
