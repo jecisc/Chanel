@@ -173,6 +173,17 @@ ChanelProtocolsCleanerTest >> testResetNotUpdatedOnInstanceSide [
 ]
 
 { #category : 'tests' }
+ChanelProtocolsCleanerTest >> testTestMethodInProtocolTestIsMovedToTests [
+
+	class := self createDefaultTestClass.
+	class compile: 'testMethod' classified: 'test'.
+
+	self runCleaner.
+
+	self assert: (class >> #testMethod) protocolName equals: 'tests'
+]
+
+{ #category : 'tests' }
 ChanelProtocolsCleanerTest >> testTestMethodInSpecificProtocol [
 	class := self createDefaultTestClass.
 	class compile: 'setUp' classified: 'random'.

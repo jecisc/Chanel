@@ -50,6 +50,19 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveExt
 ]
 
 { #category : 'tests' }
+ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveInitializeOnClassSide [
+
+	superClass class compile: 'initialize
+	self name'.
+	class class compile: 'initialize
+	self name'.
+
+	self runCleaner.
+
+	self assert: (class class localSelectors includes: #initialize)
+]
+
+{ #category : 'tests' }
 ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveMethodIfNotPresentInSuperClass [
 	class compile: 'method
 	^3'.

@@ -3,6 +3,8 @@ Description
 --------------------
 
 If methods present on traits are duplicated on classes, I remove the duplicated version.
+
+I keep `initialize` on the class side, because Pharo sends it at load only to the classes that define it themselves.
 "
 Class {
 	#name : 'ChanelDuplicatedMethodFromTraitCleaner',
@@ -28,7 +30,7 @@ ChanelDuplicatedMethodFromTraitCleaner class >> reasonToCheck: aMethodChange in:
 ChanelDuplicatedMethodFromTraitCleaner >> clean [
 
 	self configuration localMethods
-		select: [ :method | self isDuplicatedFromTrait: method ]
+		select: [ :method | method isClassInitializer not and: [ self isDuplicatedFromTrait: method ] ]
 		thenDo: #removeMethod
 ]
 

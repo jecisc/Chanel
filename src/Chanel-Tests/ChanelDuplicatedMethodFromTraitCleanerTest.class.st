@@ -104,6 +104,20 @@ ChanelDuplicatedMethodFromTraitCleanerTest >> testDoesNotRemoveExtensionOfOtherP
 ]
 
 { #category : 'tests' }
+ChanelDuplicatedMethodFromTraitCleanerTest >> testDoesNotRemoveInitializeOnClassSide [
+
+	class setTraitComposition: trait.
+	trait class compile: 'initialize
+	self name'.
+	class class compile: 'initialize
+	self name'.
+
+	self runCleaner.
+
+	self assert: (class class localSelectors includes: #initialize)
+]
+
+{ #category : 'tests' }
 ChanelDuplicatedMethodFromTraitCleanerTest >> testDoesNothingToClassWithoutTraitComposition [
 	trait
 		compile:

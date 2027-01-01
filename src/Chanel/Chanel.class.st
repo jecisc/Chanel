@@ -117,7 +117,7 @@ Chanel class >> perfume: aCollectionOfPackages forPharo: anInteger [
 { #category : 'cleaning' }
 Chanel class >> perfume: aCollectionOfPackages group: aSymbol forPharo: anInteger [
 	"Run the default cleaners of a group and return a ChanelReport. Its contents give the number of changes, and name the ones to check because they can alter the behavior.
-	The old and new code of the changes to check is written in a file beside the image.
+	A file beside the image gets the old and new code of the changes to check, and the names of the methods changed by each cleaner.
 	Run the groups in the order of `ChanelAbstractCleaner groups` because some prepare the next ones."
 
 	^ ChanelReport new
@@ -125,7 +125,7 @@ Chanel class >> perfume: aCollectionOfPackages group: aSymbol forPharo: anIntege
 		  group: aSymbol;
 		  minimalPharoVersion: anInteger;
 		  run;
-		  writeChangesToCheck;
+		  writeFile;
 		  yourself
 ]
 

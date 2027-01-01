@@ -142,10 +142,10 @@ For example:
 ChanelNilEqualitySimplifierCleaner: 1 changed
 ChanelRemoveUnecesaryNotCleaner: 2 changed
 	CHECK 1, the comparison can receive Float nan: MyClass>>#isSmall
-Old and new code of the changes to check: /path/of/the/image/chanel-expressions.txt
+Code of the changes to check, and names of the changed methods: /path/of/the/image/chanel-expressions.txt
 ```
 
-The file also gives the old and new protocols of the methods that moved.
+The file starts with the changes to check: their old and new code, and the old and new protocols of the methods that moved. Then it names all the methods that each cleaner changed or removed. Read these names to find a change that looks wrong, even if the report did not mark it.
 
 If a cleaner fails, the report gives its error after `FAILED`, and the other cleaners still run. The changes that the cleaner made before its error are in the report.
 
@@ -183,6 +183,7 @@ Abstract methods not implemented (1): MyNode [#accept:]
 | Classes without comment | All the classes and traits, except the test classes |
 | Class comments with unknown names | The class comments that name something that is not a class, a method, a pragma, a variable or a project of the image, with these names. A word is a name if it begins with `#` or has an uppercase letter inside |
 | Class comments without some of the variables | The class comments that speak about variables but miss some of them, with the missing ones |
+| Class comments with variables that do not exist | The class comments that describe, in a part about variables, some that neither the class nor its superclasses have, with their names |
 | Classes with the same comment | The classes whose comment is the same as the one of another class, except the test classes. It is often a copy that nobody updated |
 | Packages without comment | The packages whose manifest has no comment, or only the default one of Pharo, except the baselines |
 | Classes at the root of their package | The classes without a package tag, except the baselines |
@@ -289,13 +290,13 @@ On the class side, `#initialize` and `#reset` should be in `#'class initializati
 - Can be applied on instance and class side.
 - The method selector need to be present in  `ChanelProtocolsCleaner testMethodsInSpecificProtocolMap`.
 
-**Chanel ensure that tests are in a protocol starting with `test`.**
+**Chanel ensure that tests are in the protocol `tests`, or in a longer one starting with `test`, such as `test - protocols`.**
 
 *Conditions for the cleanings to by applied:*
 - Cleaned methods needs to be in a subclass of TestCase.
 - Cleaned methods should not be extensions.
 - The method should have no argument and start with `test` or `should`.
-- The protocol of the method does not start with `test`.
+- The protocol of the method is `test`, or does not start with `test`.
 
 **Chanel moves the other methods of test cases from the protocols of tests to `helpers`. For example, `#assertPoint:` should not be in `tests`.**
 
@@ -594,6 +595,7 @@ Remove each methods only doing a super call. This does not remove methods with p
 *Conditions for the cleanings to by applied:*
 - The method should have only one message sent that is a call to the super of the same selector.
 - The method should not have any pragma.
+- The method should not be `#initialize` on the class side. When Pharo loads a package, it sends this message only to the classes that define the method themselves.
 
 *Warnings:*
 This might remove methods added just to add comments in a subclass.
@@ -652,6 +654,7 @@ If methods present on traits are duplicated in a classe or a trait using the tra
 *Conditions for the cleanings to by applied:*
 - The class or trait of the method needs to use at least on trait
 - The method should have another method in the trait composition with the same name and the same AST.
+- The method should not be `#initialize` on the class side. When Pharo loads a package, it sends this message only to the classes that define the method themselves.
 
 *Warnings:*
 The comments are not compared. If the removed method had its own comment, it is lost.
@@ -668,6 +671,7 @@ If a methods has an equivalent method of the same name in a super class, Chanel 
 - The method should override another method in the hierarchy.
 - The overriden method as the same AST than the overriding method.
 - The method should not send a message to `super`. The lookup of a super send does not start at the same class in the two methods, so they are not equivalent.
+- The method should not be `#initialize` on the class side. When Pharo loads a package, it sends this message only to the classes that define the method themselves.
 
 *Warnings:*
 The comments are not compared. If the removed method had its own comment, it is lost.
