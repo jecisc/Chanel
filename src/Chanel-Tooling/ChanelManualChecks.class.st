@@ -93,6 +93,7 @@ ChanelManualChecks >> checks [
 		  ('Methods in the protocol testing that do not return a boolean' -> self testingMethodsWithoutBoolean).
 		  ('Classes not marked abstract' -> self classesNotMarkedAbstract).
 		  ('Methods isAbstract that are always false' -> self isAbstractMethodsAlwaysFalse).
+		  ('Methods isAbstract that compare with another class' -> self isAbstractMethodsComparingAnotherClass).
 		  ('Abstract methods not implemented' -> self abstractMethodsNotImplemented).
 		  ('Abstract methods not declared' -> self abstractMethodsNotDeclared).
 		  ('Variables used only by accessors without senders' -> self variablesOnlyInUnsentAccessors) }
@@ -113,6 +114,20 @@ ChanelManualChecks >> classCommentsWithoutSomeVariables [
 			  (class comment includesSubstring: 'variables' caseSensitive: false)
 				  ifTrue: [ (self variableNamesOf: class) reject: [ :name | class comment includesSubstring: name ] ]
 				  ifFalse: [ #(  ) ] ]
+]
+
+{ #category : 'private' }
+ChanelManualChecks >> classNamesComparedIn: aMethod [
+	"Return the names of the classes that the method compares with self, such as in self = MyClass, or with its name, such as in self name = #MyClass."
+
+	| comparisons |
+	comparisons := aMethod ast allChildren select: [ :node | node isMessage and: [ (#( #= #'==' ) includes: node selector) and: [ (self withoutNameMessage: node receiver) isSelfVariable ] ] ].
+	^ (comparisons collect: [ :node | self withoutNameMessage: node arguments first ])
+		  select: [ :node | node isLiteralNode or: [ node isVariable and: [ node name first isUppercase ] ] ]
+		  thenCollect: [ :node |
+				  node isLiteralNode
+					  ifTrue: [ node value asString ]
+					  ifFalse: [ node name asString ] ]
 ]
 
 { #category : 'private' }
@@ -207,9 +222,24 @@ ChanelManualChecks >> hasComment: aPackage [
 ChanelManualChecks >> isAbstractMethodsAlwaysFalse [
 	"On the class side, self class is a metaclass. It is never the class, so the class is not abstract."
 
+	^ self isAbstractMethodsSatisfying: [ :method | method ast allChildren anySatisfy: [ :node | node isMessage and: [ node selector = #class and: [ node receiver isSelfVariable ] ] ] ]
+]
+
+{ #category : 'checks - abstraction' }
+ChanelManualChecks >> isAbstractMethodsComparingAnotherClass [
+	"The other class is often left from a copy or a rename. A method that compares several classes is right if one of them is its own class."
+
+	^ self isAbstractMethodsSatisfying: [ :method |
+			  | names |
+			  names := self classNamesComparedIn: method.
+			  names isNotEmpty and: [ (names includes: method methodClass instanceSide name) not ] ]
+]
+
+{ #category : 'private' }
+ChanelManualChecks >> isAbstractMethodsSatisfying: aBlock [
+
 	^ (self classes collect: #class)
-		  select: [ :side |
-			  (side includesSelector: #isAbstract) and: [ (side >> #isAbstract) ast allChildren anySatisfy: [ :node | node isMessage and: [ node selector = #class and: [ node receiver isSelfVariable ] ] ] ] ]
+		  select: [ :side | (side includesSelector: #isAbstract) and: [ aBlock value: side >> #isAbstract ] ]
 		  thenCollect: [ :side | self nameOf: #isAbstract in: side ]
 ]
 
@@ -395,4 +425,13 @@ ChanelManualChecks >> variablesOnlyInUnsentAccessors [
 			  (cleaner variablesOf: class)
 				  select: [ :variable | self isOnlyInUnsentAccessors: variable ]
 				  thenCollect: [ :variable | variable definingClass name , '.' , variable name ] ]
+]
+
+{ #category : 'private' }
+ChanelManualChecks >> withoutNameMessage: aNode [
+	"Return the node that receives the message name, or the node itself if it is something else."
+
+	^ (aNode isMessage and: [ aNode selector = #name ])
+		  ifTrue: [ aNode receiver ]
+		  ifFalse: [ aNode ]
 ]

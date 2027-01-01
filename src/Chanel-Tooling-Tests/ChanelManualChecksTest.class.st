@@ -233,6 +233,57 @@ ChanelManualChecksTest >> testIsAbstractMethodAlwaysFalse [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testIsAbstractMethodComparingAnotherClass [
+
+	| subclass |
+	subclass := self createSubclass: 'Renamed'.
+	#( '^ self = ' '^ self == ' '^ self name = #' '^ super isAbstract or: [ self = ' ) do: [ :start |
+			| end |
+			end := (start includes: $[)
+				       ifTrue: [ ' ]' ]
+				       ifFalse: [ '' ].
+			subclass class compile: 'isAbstract
+	' , start , class name , end.
+			self assert: self checks isAbstractMethodsComparingAnotherClass asArray equals: { (subclass name , ' class>>#isAbstract') }.
+
+			subclass class compile: 'isAbstract
+	' , start , subclass name , end.
+			self assertEmpty: self checks isAbstractMethodsComparingAnotherClass ]
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testIsAbstractMethodComparingNameOfClass [
+
+	| subclass |
+	subclass := self createSubclass: 'Renamed'.
+	subclass class compile: 'isAbstract
+	^ self name = ' , subclass name , ' name'.
+	self assertEmpty: self checks isAbstractMethodsComparingAnotherClass.
+
+	subclass class compile: 'isAbstract
+	^ self name = ' , class name , ' name'.
+	self assert: self checks isAbstractMethodsComparingAnotherClass asArray equals: { (subclass name , ' class>>#isAbstract') }
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testIsAbstractMethodComparingSeveralClasses [
+
+	| subclass |
+	subclass := self createSubclass: 'Abstract'.
+	class class compile: 'isAbstract
+	^ self = ' , class name , ' or: [ self = ' , subclass name , ' ]'.
+	self assertEmpty: self checks isAbstractMethodsComparingAnotherClass
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testIsAbstractMethodComparingSomethingElse [
+
+	class class compile: 'isAbstract
+	^ self = self someClass'.
+	self assertEmpty: self checks isAbstractMethodsComparingAnotherClass
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testManifestIsIgnored [
 
 	package packageComment: 'I have a comment'.
