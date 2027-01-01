@@ -145,6 +145,8 @@ ChanelRemoveUnecesaryNotCleaner: 2 changed
 Old and new code of the changes to check: /path/of/the/image/chanel-expressions.txt
 ```
 
+The file also gives the old and new protocols of the methods that moved.
+
 If a cleaner fails, the report gives its error after `FAILED`, and the other cleaners still run. The changes that the cleaner made before its error are in the report.
 
 Run the groups in this order, because some prepare the next ones. `ChanelAbstractCleaner groups` returns them.
@@ -179,12 +181,12 @@ Abstract methods not implemented (1): MyNode [#accept:]
 | Check | What it lists |
 |---|---|
 | Classes without comment | All the classes and traits, except the test classes |
-| Class comments with unknown names | The class comments that name something that is not a class, a method, a variable or a project of the image, with these names. A word is a name if it begins with `#` or has an uppercase letter inside |
+| Class comments with unknown names | The class comments that name something that is not a class, a method, a pragma, a variable or a project of the image, with these names. A word is a name if it begins with `#` or has an uppercase letter inside |
 | Class comments without some of the variables | The class comments that speak about variables but miss some of them, with the missing ones |
 | Classes with the same comment | The classes whose comment is the same as the one of another class, except the test classes. It is often a copy that nobody updated |
-| Packages without comment | The packages whose manifest has no comment, or only the default one of Pharo |
+| Packages without comment | The packages whose manifest has no comment, or only the default one of Pharo, except the baselines |
 | Classes at the root of their package | The classes without a package tag, except the baselines |
-| Methods beginning with is or has outside of the protocol testing | The methods such as `#isEmpty` or `#hasChildren` that return a value, with their protocol. The private methods, the extensions, and the overrides in the protocol of the method they override are not listed |
+| Methods beginning with is or has outside of the protocol testing | The methods such as `#isEmpty` or `#hasChildren` that return a value, with their protocol. The private methods, the helpers, the extensions, and the overrides in the protocol of the method they override are not listed |
 | Methods in the protocol testing that do not return a boolean | The methods of `testing` that return a literal other than a boolean, such as a number. The overrides in the protocol of the method they override are not listed |
 | Classes not marked abstract | The classes that have abstract methods, and that define one of them or have subclasses, but whose `#isAbstract` returns false |
 | Methods isAbstract that are always false | The class-side methods `#isAbstract` that use `self class`. It is a metaclass there, so it is never equal to the class |
@@ -295,6 +297,14 @@ On the class side, `#initialize` and `#reset` should be in `#'class initializati
 - The method should have no argument and start with `test` or `should`.
 - The protocol of the method does not start with `test`.
 
+**Chanel moves the other methods of test cases from the protocols of tests to `helpers`. For example, `#assertPoint:` should not be in `tests`.**
+
+*Conditions for the cleanings to be applied:*
+- Cleaned methods need to be on the instance side of a subclass of TestCase.
+- Cleaned methods should not be extensions.
+- The protocol should be `test` or `tests`, alone or followed by a dash, such as `tests - layout`. It should not speak of data, fixture, help, support or utilities.
+- The method is not a test. A method without argument that has `test` in its name is not moved, because it can be a disabled test, such as `#_testParse`.
+
 **Chanel updates some protocols to follow convensions. For example it updates `#initialize-release` to `#initialization`. Find more in `ChanelProtocolsCleaner protocolsToCleanMap`.**
 
 *Conditions for the cleanings to by applied:*
@@ -315,7 +325,7 @@ Chanel moves a method overriding another one to the protocol of the overridden m
 - Can be applied on instance and class side of classes. Does not work on traits.
 - The method and the overridden method should not be extensions.
 - The method should not be a test.
-- The overridden method should not be in `as yet unclassified`, or in a protocol for deprecated methods.
+- The overridden method should not be deprecated, in `as yet unclassified`, or in a protocol for deprecated methods.
 
 *Warnings:*
 The overridden method can be in another project, such as `Object>>#printOn:`, and your project can have a better protocol. The [report](#clean-by-groups-and-get-a-report) marks with `CHECK` the methods of `accessing` and `testing` that were moved in this case.

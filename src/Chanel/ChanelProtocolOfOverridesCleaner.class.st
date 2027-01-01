@@ -4,7 +4,7 @@ Description
 
 I am a cleaner moving the overrides to the protocol of the method they override, so that a method is in the same protocol in a whole hierarchy.
 
-The overridden method can be in another project, such as `Object>>#printOn:`. The project to clean can have a better protocol, so the report asks to check these moves when the old protocol is a common one. I do not follow the protocols for deprecated methods.
+The overridden method can be in another project, such as `Object>>#printOn:`. The project to clean can have a better protocol, so the report asks to check these moves when the old protocol is a common one. I do not follow the deprecated methods.
 
 The other cleaners of protocols run before me: a method they moved is the reference for its overrides.
 
@@ -32,7 +32,7 @@ ChanelProtocolOfOverridesCleaner class >> describe: aCleanerReport on: aStream [
 
 { #category : 'reporting' }
 ChanelProtocolOfOverridesCleaner class >> describeWorkLeftIn: aReport on: aStream [
-	"The cleaner does not follow the protocols for deprecated methods, and the project can have a better one."
+	"The cleaner does not follow the deprecated methods, and the project can have a better one."
 
 	| overrides |
 	overrides := aReport currentStates values select: [ :state | self isInAnotherProtocolThanItsOverriddenMethod: state notIn: aReport packages ].
@@ -109,8 +109,8 @@ ChanelProtocolOfOverridesCleaner >> cleanProtocolOf: aMethod [
 
 { #category : 'testing' }
 ChanelProtocolOfOverridesCleaner >> isReference: aMethod [
-	"The protocol of an extension is the name of a package. A protocol for deprecated methods speaks only of the overridden method."
+	"The protocol of an extension is the name of a package. An override of a deprecated method has often the same name by accident, and a protocol for deprecated methods speaks only of the overridden method."
 
-	aMethod isExtension ifTrue: [ ^ false ].
+	(aMethod isExtension or: [ aMethod isDeprecated ]) ifTrue: [ ^ false ].
 	^ #( 'as yet unclassified' 'deprecated' 'toremove' ) noneSatisfy: [ :name | aMethod protocolName includesSubstring: name caseSensitive: false ]
 ]

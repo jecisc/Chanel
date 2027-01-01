@@ -29,6 +29,17 @@ ChanelProtocolOfOverridesCleanerTest >> testDoesNotUpdateExtension [
 ]
 
 { #category : 'tests' }
+ChanelProtocolOfOverridesCleanerTest >> testDoesNotUpdateIfOverriddenMethodDeprecatesItself [
+
+	class compile: 'method self deprecated: ''Use another one''. ^ 1' classified: 'accessing'.
+	subclass compile: 'method ^ 2' classified: 'random'.
+
+	self runCleaner.
+
+	self assert: (subclass >> #method) protocolName equals: 'random'
+]
+
+{ #category : 'tests' }
 ChanelProtocolOfOverridesCleanerTest >> testDoesNotUpdateIfOverriddenMethodIsAnExtension [
 
 	class compile: 'method ^ 1' classified: self extensionProtocolName.

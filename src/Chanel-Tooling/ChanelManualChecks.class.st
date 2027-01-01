@@ -13,7 +13,7 @@ I list what a person, or an agent, has to decide in packages: the cleaners canno
 
 ### Instance variables
 
-- **knownNames** (`IdentitySet of Symbol`): the names of the globals, of the methods and of the projects of the image, to find the unknown names in the comments. It is `nil` until a check needs it.
+- **knownNames** (`IdentitySet of Symbol`): the names of the globals, of the methods, of the pragmas and of the projects of the image, to find the unknown names in the comments. It is `nil` until a check needs it.
 - **packages** (`Collection of Package`): the packages to check.
 - **sentSelectors** (`IdentitySet of Symbol`): most of the selectors that the image sends, to avoid a slow search for each accessor. It is `nil` until a check needs it.
 "
@@ -77,9 +77,9 @@ ChanelManualChecks >> abstractMethodsOf: aClass [
 
 { #category : 'testing' }
 ChanelManualChecks >> canContainTestingMethods: aProtocolName [
-	"A method is private on purpose, so it can stay there."
+	"A method is private on purpose, so it can stay there. The helpers of the tests too."
 
-	^ (aProtocolName includesSubstring: 'testing') or: [ aProtocolName beginsWith: 'private' ]
+	^ (#( 'testing' 'helper' ) anySatisfy: [ :name | aProtocolName includesSubstring: name ]) or: [ aProtocolName beginsWith: 'private' ]
 ]
 
 { #category : 'accessing' }
@@ -292,7 +292,9 @@ ChanelManualChecks >> knownNames [
 	^ knownNames ifNil: [
 			  knownNames := IdentitySet new.
 			  knownNames addAll: Smalltalk globals keys.
-			  SystemNavigation default allMethods do: [ :method | knownNames add: method selector ].
+			  SystemNavigation default allMethods do: [ :method |
+					  knownNames add: method selector.
+					  knownNames addAll: (method pragmas collect: #selector) ].
 			  Smalltalk globals allClasses do: [ :class | knownNames addAll: ((class package name substrings: '-') collect: #asSymbol) ].
 			  knownNames ]
 ]
@@ -342,9 +344,10 @@ ChanelManualChecks >> packages: aCollectionOfPackages [
 
 { #category : 'checks - documentation' }
 ChanelManualChecks >> packagesWithoutComment [
+	"The comment of a baseline would only say that it loads the project."
 
 	^ packages
-		  reject: [ :package | self hasComment: package ]
+		  reject: [ :package | (package name beginsWith: 'BaselineOf') or: [ self hasComment: package ] ]
 		  thenCollect: [ :package | package name ]
 ]
 

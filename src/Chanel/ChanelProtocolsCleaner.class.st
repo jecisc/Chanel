@@ -15,6 +15,10 @@ Find more in `self methodsInSpecificProtocolMap`, `self classSideMethodsInSpecif
 For example I'll update initialize-release to initialization. Find more in `self protocolsToCleanMap`.
 
 **I'll ensure tests are in a protocl starting with ""test""**
+
+**I'll ensure the other methods of test cases are not in a protocol of tests**
+
+For example I'll move a method #assertPoint: from #tests to #helpers.
 "
 Class {
 	#name : 'ChanelProtocolsCleaner',
@@ -102,6 +106,8 @@ ChanelProtocolsCleaner >> clean [
 
 	self ensureTestMethodsAreInRightProtocol: methods.
 
+	self moveHelpersOutOfTests: methods.
+
 	methods do: [ :method | (self specificProtocolMapFor: method) at: method selector ifPresent: [ :protocol | method ensureProtocol: protocol ] ].
 
 	methods
@@ -126,9 +132,33 @@ ChanelProtocolsCleaner >> ensureTestMethodsAreInRightProtocol: methods [
 		thenDo: [ :method | method ensureProtocol: #tests ]
 ]
 
+{ #category : 'testing' }
+ChanelProtocolsCleaner >> isProtocolOfTests: aProtocolName [
+	"Somebody can have chosen a protocol such as 'tests - fixture' for methods that are not tests."
+
+	((#( 'test' 'tests' ) includes: aProtocolName asString) or: [ #( 'test -' 'tests -' 'test-' 'tests-' ) anySatisfy: [ :prefix | aProtocolName beginsWith: prefix ] ]) ifFalse: [ ^ false ].
+	^ #( 'data' 'fixture' 'help' 'support' 'util' ) noneSatisfy: [ :name | aProtocolName includesSubstring: name ]
+]
+
+{ #category : 'testing' }
+ChanelProtocolsCleaner >> isTestHelper: aMethod [
+	"A method without argument that has test in its name can be a test disabled by a prefix, such as _testMethod."
+
+	(aMethod isInstanceSide and: [ aMethod methodClass isTestCase ]) ifFalse: [ ^ false ].
+	^ (aMethod isTestMethod or: [ aMethod numArgs = 0 and: [ aMethod selector includesSubstring: 'test' ] ]) not
+]
+
 { #category : 'accessing' }
 ChanelProtocolsCleaner >> methodsInSpecificProtocolMap [
 	^ self class methodsInSpecificProtocolMap
+]
+
+{ #category : 'cleaning' }
+ChanelProtocolsCleaner >> moveHelpersOutOfTests: methods [
+
+	methods
+		select: [ :method | (self isTestHelper: method) and: [ self isProtocolOfTests: method protocolName ] ]
+		thenDo: [ :method | method ensureProtocol: #helpers ]
 ]
 
 { #category : 'accessing' }
