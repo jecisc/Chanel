@@ -323,7 +323,7 @@ Chanel moves a method overriding another one to the protocol of the overridden m
 - Can be applied on instance and class side of classes. Does not work on traits.
 - The method and the overridden method should not be extensions.
 - The method should not be a test.
-- The overridden method should not be in `as yet unclassified`, or in a protocol for deprecated methods.
+- The overridden method should not be deprecated, in `as yet unclassified`, or in a protocol for deprecated methods.
 
 *Warnings:*
 The overridden method can be in another project, such as `Object>>#printOn:`, and your project can have a better protocol. The [report](#clean-by-groups-and-get-a-report) marks with `CHECK` the methods of `accessing` and `testing` that were moved in this case.
