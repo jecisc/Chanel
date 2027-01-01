@@ -139,6 +139,14 @@ ChanelManualChecksTest >> testBaselineCanBeAtPackageRoot [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testBaselineDoesNotNeedPackageComment [
+
+	| baselinePackage |
+	baselinePackage := self class packageOrganizer ensurePackage: 'BaselineOfChanelFake'.
+	[ self assertEmpty: (ChanelManualChecks on: { baselinePackage }) packagesWithoutComment ] ensure: [ baselinePackage removeFromSystem ]
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testClassAtPackageRoot [
 
 	self createClassInTag.
@@ -151,6 +159,17 @@ ChanelManualChecksTest >> testClassCommentWithKnownNames [
 
 	class comment: 'I create OrderedCollections with a chanelBlock: I send #select: and collect:as: to aCollection of URLs, and I am tested with SUnit.'.
 	class addInstVarNamed: 'chanelBlock'.
+	self assertEmpty: self checks classCommentsWithUnknownNames
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testClassCommentWithNameOfPragma [
+
+	class comment: 'I use the methods with the pragma #chanelFakePragma.'.
+	self assert: self checks classCommentsWithUnknownNames asArray equals: { (class name , ' [chanelFakePragma]') }.
+
+	class compile: 'foo
+	<chanelFakePragma>'.
 	self assertEmpty: self checks classCommentsWithUnknownNames
 ]
 
@@ -232,6 +251,17 @@ ChanelManualChecksTest >> testExtensionCanBeOutsideOfTesting [
 		compile: 'isFoo
 	^ true'
 		classified: self extensionProtocolName.
+
+	self assertEmpty: self checks methodsOutsideOfTesting
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testHelperCanBeOutsideOfTesting [
+
+	class
+		compile: 'isFoo
+	^ true'
+		classified: 'helpers'.
 
 	self assertEmpty: self checks methodsOutsideOfTesting
 ]
