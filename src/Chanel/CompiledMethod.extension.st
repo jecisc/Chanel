@@ -31,6 +31,13 @@ CompiledMethod >> installAST [
 ]
 
 { #category : '*Chanel' }
+CompiledMethod >> isClassInitializer [
+	"When Pharo loads a package, it sends `initialize` only to the classes that define this method themselves. Without it, the class would not be initialized anymore, even if it inherits the same method."
+
+	^ self selector = #initialize and: [ self isInstanceSide not ]
+]
+
+{ #category : '*Chanel' }
 CompiledMethod >> isIgnoredByCleaner: aCleaner [
 	"Return true if a pragma of the method asks to ignore all the cleaners or this one."
 

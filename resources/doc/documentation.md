@@ -594,6 +594,7 @@ Remove each methods only doing a super call. This does not remove methods with p
 *Conditions for the cleanings to by applied:*
 - The method should have only one message sent that is a call to the super of the same selector.
 - The method should not have any pragma.
+- The method should not be `#initialize` on the class side. When Pharo loads a package, it sends this message only to the classes that define the method themselves.
 
 *Warnings:*
 This might remove methods added just to add comments in a subclass.
@@ -652,6 +653,7 @@ If methods present on traits are duplicated in a classe or a trait using the tra
 *Conditions for the cleanings to by applied:*
 - The class or trait of the method needs to use at least on trait
 - The method should have another method in the trait composition with the same name and the same AST.
+- The method should not be `#initialize` on the class side. When Pharo loads a package, it sends this message only to the classes that define the method themselves.
 
 *Warnings:*
 The comments are not compared. If the removed method had its own comment, it is lost.
@@ -668,6 +670,7 @@ If a methods has an equivalent method of the same name in a super class, Chanel 
 - The method should override another method in the hierarchy.
 - The overriden method as the same AST than the overriding method.
 - The method should not send a message to `super`. The lookup of a super send does not start at the same class in the two methods, so they are not equivalent.
+- The method should not be `#initialize` on the class side. When Pharo loads a package, it sends this message only to the classes that define the method themselves.
 
 *Warnings:*
 The comments are not compared. If the removed method had its own comment, it is lost.

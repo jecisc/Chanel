@@ -5,6 +5,8 @@ Description
 I am a cleaner removing methods overriding another method with exactly the same AST.
 
 I keep the methods sending a message to super, because the behavior changes if they are executed only once.
+
+I keep `initialize` on the class side, because Pharo sends it at load only to the classes that define it themselves.
 "
 Class {
 	#name : 'ChanelRemoveMethodsWithEquivalentInSuperClassCleaner',
@@ -40,7 +42,7 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleaner class >> requirements [
 ChanelRemoveMethodsWithEquivalentInSuperClassCleaner >> clean [
 
 	self configuration localMethods
-		select: [ :method | method methodClass instanceSide isTrait not and: [ self hasEquivalentInSuperClass: method ] ]
+		select: [ :method | (method methodClass instanceSide isTrait or: [ method isClassInitializer ]) not and: [ self hasEquivalentInSuperClass: method ] ]
 		thenDo: #removeMethod
 ]
 

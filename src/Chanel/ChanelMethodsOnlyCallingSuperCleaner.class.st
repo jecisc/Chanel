@@ -3,6 +3,8 @@ Description
 --------------------
 
 I remove each methods only doing a super call. Does not remove methods with pragmas.
+
+I keep `initialize` on the class side, because Pharo sends it at load only to the classes that define it themselves.
 "
 Class {
 	#name : 'ChanelMethodsOnlyCallingSuperCleaner',
@@ -40,6 +42,6 @@ ChanelMethodsOnlyCallingSuperCleaner >> clean [
 	| matcher |
 	matcher := ChanelAST parseTreeSearcherClass justSendsSuper.
 	self configuration localMethods
-		select: [ :method | method hasPragma not and: [ matcher executeMethod: method ast initialAnswer: false ] ]
+		select: [ :method | (method hasPragma or: [ method isClassInitializer ]) not and: [ matcher executeMethod: method ast initialAnswer: false ] ]
 		thenDo: #removeMethod
 ]

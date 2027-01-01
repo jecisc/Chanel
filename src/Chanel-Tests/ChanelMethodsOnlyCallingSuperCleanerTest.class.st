@@ -30,6 +30,17 @@ ChanelMethodsOnlyCallingSuperCleanerTest >> testDoesNotFailOnEmptyMethods [
 ]
 
 { #category : 'tests' }
+ChanelMethodsOnlyCallingSuperCleanerTest >> testDoesNotRemoveInitializeOnClassSide [
+
+	class class compile: 'initialize
+  super initialize'.
+
+	self runCleaner.
+
+	self assert: (class class localSelectors includes: #initialize)
+]
+
+{ #category : 'tests' }
 ChanelMethodsOnlyCallingSuperCleanerTest >> testDoesNotRemoveMethodCallingOtherSuper [
 	| oldMethod |
 	class
@@ -163,12 +174,11 @@ ChanelMethodsOnlyCallingSuperCleanerTest >> testRemoveMethodOnlyCallingSuperInTr
 
 { #category : 'tests' }
 ChanelMethodsOnlyCallingSuperCleanerTest >> testRemoveMethodOnlyCallingSuperOnClassSide [
-	class class
-		compile:
-			'initialize
-  super initialize'.
+
+	class class compile: 'reset
+  super reset'.
 
 	self runCleaner.
 
-	self deny: (class class localSelectors includes: #initialize)
+	self deny: (class class localSelectors includes: #reset)
 ]
