@@ -125,16 +125,19 @@ ChanelReport >> contentsOfChangesToCheck [
 			  self changesToCheck do: [ :change |
 					  stream << '## ' << change name << ' - ' << (', ' join: (self namesOfCleanersToCheckFor: change)).
 					  stream lf.
+					  change isProtocolChange ifTrue: [
+							  stream << 'Protocol: ' << change oldState protocolName << ' becomes ' << change newState protocolName.
+							  stream lf ].
 					  stream << change oldState sourceCode withUnixLineEndings.
 					  stream lf.
-					  stream << '--- becomes'.
-					  stream lf.
-					  stream << (change isRemoval
-						   ifTrue: [ 'REMOVED' ]
-						   ifFalse: [ change newState sourceCode withUnixLineEndings ]).
-					  stream
-						  lf;
-						  lf ] ]
+					  change isCodeChange ifTrue: [
+							  stream << '--- becomes'.
+							  stream lf.
+							  stream << (change isRemoval
+								   ifTrue: [ 'REMOVED' ]
+								   ifFalse: [ change newState sourceCode withUnixLineEndings ]).
+							  stream lf ].
+					  stream lf ] ]
 ]
 
 { #category : 'accessing' }

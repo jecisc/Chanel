@@ -79,6 +79,18 @@ ChanelReportTest >> testAliasWithoutPartialClassIsNotToCheck [
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testChangeOfProtocolToCheckShowsTheProtocols [
+
+	| contents |
+	class compile: 'printOn: aStream aStream << ''fake''' classified: 'accessing'.
+
+	contents := (self runGroup: #protocols) contentsOfChangesToCheck.
+
+	self assert: (contents includesSubstring: 'Protocol: accessing becomes printing').
+	self deny: (contents includesSubstring: '--- becomes')
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testChangeToCheckKeepsTheCodeBeforeAllTheCleaners [
 
 	| change report |
@@ -95,7 +107,8 @@ ChanelReportTest >> testChangeToCheckKeepsTheCodeBeforeAllTheCleaners [
 	change := report changesToCheck first.
 	self assert: (change oldState sourceCode includesSubstring: 'temporary := #tag').
 	self deny: (change newState sourceCode includesSubstring: '#tag').
-	self assert: (report contentsOfChangesToCheck includesSubstring: '--- becomes')
+	self assert: (report contentsOfChangesToCheck includesSubstring: '--- becomes').
+	self deny: (report contentsOfChangesToCheck includesSubstring: 'Protocol:')
 ]
 
 { #category : 'tests' }

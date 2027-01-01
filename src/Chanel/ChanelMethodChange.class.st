@@ -31,6 +31,18 @@ ChanelMethodChange >> hasEffect [
 ]
 
 { #category : 'testing' }
+ChanelMethodChange >> isCodeChange [
+
+	^ self isRemoval or: [ oldState sourceCode ~= newState sourceCode ]
+]
+
+{ #category : 'testing' }
+ChanelMethodChange >> isProtocolChange [
+
+	^ self isRemoval not and: [ oldState protocolName ~= newState protocolName ]
+]
+
+{ #category : 'testing' }
 ChanelMethodChange >> isRemoval [
 
 	^ newState isNil
