@@ -421,6 +421,63 @@ ChanelReportTest >> testRemovedMethodWithACommentIsToCheck [
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testRemovedMethodWithACommentLookingLikeCodeIsToCheck [
+	"These words are valid code: a message sent to an unknown variable."
+
+	class
+		compile: 'printOn: aStream
+	"Do nothing"
+
+	super printOn: aStream'
+		classified: 'printing'.
+
+	self assertNamesToCheck: { (class name , '>>#printOn:') } in: (self runGroup: #deadCode)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testRemovedMethodWithCommentedOutCodeIsNotToCheck [
+
+	| report |
+	class
+		compile: 'printOn: aStream
+	"firstUnknownVariable := UnknownClass new"
+	"aStream nextPutAll: self printString"
+
+	super printOn: aStream'
+		classified: 'printing'.
+
+	report := self runGroup: #deadCode.
+
+	self assertEmpty: report changesToCheck.
+	self deny: (class includesSelector: #printOn:)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testRemovedMethodWithTheCommentOfTheSuperclassIsNotToCheck [
+
+	| subclass report |
+	subclass := self createSubclassOf: class named: (self defaultClassName , 'Subclass') asSymbol.
+	class
+		compile: 'items
+	"Return the items that
+	I hold."
+
+	^ 1'
+		classified: 'accessing'.
+	subclass
+		compile: 'items
+	"Return the items that I hold."
+
+	^ 1'
+		classified: 'accessing'.
+
+	report := self runGroup: #deadCode.
+
+	self assertEmpty: report changesToCheck.
+	self deny: (subclass includesSelector: #items)
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testRemovedMethodWithoutCommentIsNotToCheck [
 
 	| report |

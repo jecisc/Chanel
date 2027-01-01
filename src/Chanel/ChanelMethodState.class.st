@@ -41,16 +41,41 @@ ChanelMethodState >> ast [
 		  parse
 ]
 
-{ #category : 'testing' }
-ChanelMethodState >> hasComment [
+{ #category : 'accessing' }
+ChanelMethodState >> comments [
+	"Return the text of the comments, in which a difference of white spaces does not matter."
 
-	^ sourceCode includes: $"
+	^ self ast allComments collect: [ :comment | ' ' join: comment contents substrings ]
+]
+
+{ #category : 'testing' }
+ChanelMethodState >> hasCommentToKeep [
+	"I am useful once my method is removed from its class. Return true if it had a comment that is neither in the method that replaces it nor commented-out code."
+
+	| comments |
+	comments := self comments reject: [ :comment | self isCommentedOutCode: comment ].
+	comments ifEmpty: [ ^ false ].
+	^ (self methodClass lookupSelector: method selector)
+		  ifNil: [ true ]
+		  ifNotNil: [ :replacement | ((ChanelMethodState on: replacement) comments includesAll: comments) not ]
 ]
 
 { #category : 'comparing' }
 ChanelMethodState >> hasSameCodeAs: aMethodState [
 
 	^ sourceCode = aMethodState sourceCode and: [ protocolName = aMethodState protocolName ]
+]
+
+{ #category : 'testing' }
+ChanelMethodState >> isCommentedOutCode: aString [
+	"A text such as 'Do nothing' is also valid code. This is why the variables have to exist, except when there is an assignment because a text has none."
+
+	| node knownNames |
+	node := ChanelAST parseMethod: 'commentedOutCode ' , aString.
+	node ifNil: [ ^ false ].
+	node assignmentNodes ifNotEmpty: [ ^ true ].
+	knownNames := node allDefinedVariables , self ast allDefinedVariables.
+	^ node hasMessages and: [ (node allChildren select: #isVariable) allSatisfy: [ :variable | (knownNames includes: variable name) or: [ (self methodClass lookupVar: variable name) isNotNil ] ] ]
 ]
 
 { #category : 'accessing' }

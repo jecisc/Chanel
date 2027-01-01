@@ -21,6 +21,13 @@ ChanelAST class >> messageNodeClass [
 ]
 
 { #category : 'accessing' }
+ChanelAST class >> parseMethod: aString [
+	"Return the AST of the source code of a method, or nil when its syntax is not valid."
+
+	^ OCParser parseMethod: aString onError: [ :message :position | ^ nil ]
+]
+
+{ #category : 'accessing' }
 ChanelAST class >> parseTreeRewriterClass [
 	^ OCParseTreeRewriter
 ]

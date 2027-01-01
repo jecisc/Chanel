@@ -125,7 +125,7 @@ ChanelAbstractCleaner class >> reasonToCheck: aMethodChange in: aReport [
 { #category : 'reporting' }
 ChanelAbstractCleaner class >> reasonToCheckRemoval: aMethodChange [
 
-	^ (aMethodChange isRemoval and: [ aMethodChange oldState hasComment ])
+	^ (aMethodChange isRemoval and: [ aMethodChange oldState hasCommentToKeep ])
 		  ifTrue: [ 'the removed method has a comment' ]
 		  ifFalse: [ nil ]
 ]
