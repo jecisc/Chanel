@@ -588,6 +588,8 @@ This might be a problem in two rare cases:
 - `#initialize` is called by the user to reset an instance. In that case it is recommended to create a `#reset` method.
 - The assignation replaces a value set by the `#initialize` of a superclass. Without it, the variable keeps the value of the superclass.
 
+The [report](#clean-by-groups-and-get-a-report) marks the method with `CHECK` only when it finds that one of these cases is possible: the class inherits the variable, another method can assign it before the `nil`, or a method sends `#initialize` to an object that can already have values.
+
 ### Remove methods only calling super
 
 *Cleaner:* `ChanelMethodsOnlyCallingSuperCleaner`
@@ -600,7 +602,7 @@ Remove each methods only doing a super call. This does not remove methods with p
 - The method should not be `#initialize` on the class side. When Pharo loads a package, it sends this message only to the classes that define the method themselves.
 
 *Warnings:*
-This might remove methods added just to add comments in a subclass.
+This might remove methods added just to add comments in a subclass. The [report](#clean-by-groups-and-get-a-report) marks the method with `CHECK`, except when its comments are also in the method of the super class or are commented-out code.
 
 ### Remove unread temporaries
 
@@ -659,7 +661,7 @@ If methods present on traits are duplicated in a classe or a trait using the tra
 - The method should not be `#initialize` on the class side. When Pharo loads a package, it sends this message only to the classes that define the method themselves.
 
 *Warnings:*
-The comments are not compared. If the removed method had its own comment, it is lost.
+The comments are not compared. If the removed method had its own comment, it is lost. The [report](#clean-by-groups-and-get-a-report) marks the method with `CHECK`, except when its comments are also in the method of the trait or are commented-out code.
 
 ### Remove methods with equivalent in super classes.
 
@@ -677,7 +679,7 @@ If a methods has an equivalent method of the same name in a super class, Chanel 
 - The method should not be `#=` or `#hash` when the class, or one between it and the super class, redefines the other one. These two methods must be redefined together.
 
 *Warnings:*
-The comments are not compared. If the removed method had its own comment, it is lost.
+The comments are not compared. If the removed method had its own comment, it is lost. The [report](#clean-by-groups-and-get-a-report) marks the method with `CHECK`, except when its comments are also in the method of the super class or are commented-out code.
 
 ### Categorize unclassified methods
 

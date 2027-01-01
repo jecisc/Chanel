@@ -264,6 +264,13 @@ ChanelReport >> methodStates [
 ]
 
 { #category : 'accessing' }
+ChanelReport >> methods [
+	"Return the methods of the packages, after the last cleaner that ran."
+
+	^ currentStates values collect: #method
+]
+
+{ #category : 'accessing' }
 ChanelReport >> minimalPharoVersion [
 
 	^ minimalPharoVersion
