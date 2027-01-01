@@ -887,6 +887,7 @@ Chanel remove some unecessary call to `not` to make code easier to read. Here is
 *Conditions for the cleanings to by applied:*
 - Can be applied on any classes and traits.
 - A pattern from the list above match.
+- `self assert:` is replaced by `self deny:` only if the class of the method understands `#deny:`. `Object` understands `#assert:` but not `#deny:`.
 - Does not apply if the application of the pattern would cause an infinit loop. For example it will **not** rewrite:
 
 ```Smalltalk
