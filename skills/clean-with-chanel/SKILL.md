@@ -21,6 +21,8 @@ Metacello new
 	githubUser: 'jecisc' project: 'Chanel' commitish: 'v3.x.x' path: 'src';
 	baseline: 'Chanel';
 	onConflictUseLoaded;
+	onWarningLog;
+	silently;
 	load: 'Core'
 ```
 
