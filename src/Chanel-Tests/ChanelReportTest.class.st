@@ -28,10 +28,16 @@ ChanelReportTest >> compileInExtensionPackage: aString [
 { #category : 'helpers' }
 ChanelReportTest >> runGroup: aSymbol [
 
+	^ self runGroup: aSymbol forPharo: Float infinity
+]
+
+{ #category : 'helpers' }
+ChanelReportTest >> runGroup: aSymbol forPharo: aNumber [
+
 	^ ChanelReport new
 		  packages: { package };
 		  group: aSymbol;
-		  minimalPharoVersion: Float infinity;
+		  minimalPharoVersion: aNumber;
 		  run;
 		  yourself
 ]
@@ -156,6 +162,34 @@ ChanelReportTest >> testCleanerThatFailsWithoutChangeIsNamed [
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testCloseToOnANumberIsNotToCheck [
+
+	| report testClass |
+	testClass := self createTestCaseNamed: #ChanelReportFakeTest.
+	testClass compile: 'toCheck self assert: (self width closeTo: 3)' classified: 'helpers'.
+
+	report := self runGroup: #tests.
+
+	self assertEmpty: report changesToCheck.
+	self assert: (report contents includesSubstring: 'ChanelTestEqualityCleaner: 1 changed')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testCloseToUnknownFromAClassOfThePackageIsToCheck [
+	"`assert:closeTo:` sends `closeTo:precision:` to the value."
+
+	| report testClass |
+	testClass := self createTestCaseNamed: #ChanelReportFakeTest.
+	class compile: 'closeTo: anObject ^ true' classified: 'comparing'.
+	testClass compile: 'toCheck self assert: (self bounds closeTo: 3)' classified: 'helpers'.
+
+	report := self runGroup: #tests.
+
+	self assertNamesToCheck: { (testClass name , '>>#toCheck') } in: report.
+	self assert: (report contents includesSubstring: 'Classes that understand closeTo: but not closeTo:precision:: ' , class name)
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testContentsOfChangedMethods [
 
 	| contents lines |
@@ -168,6 +202,36 @@ ChanelReportTest >> testContentsOfChangedMethods [
 	self assert: (lines at: (lines indexOf: '## ChanelMethodsOnlyCallingSuperCleaner') + 1) equals: class name , '>>#printOn: (removed)'.
 	self assert: (lines includes: class name , '>>#first').
 	self deny: (contents includesSubstring: '>>#third')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testDenyEmptyFromPharo12IsNotToCheck [
+
+	| report testClass |
+	testClass := self createTestCaseNamed: #ChanelReportFakeTest.
+	class compile: 'isEmpty ^ true' classified: 'testing'.
+	testClass compile: 'toCheck self deny: self items isEmpty' classified: 'helpers'.
+
+	report := self runGroup: #tests forPharo: 12.
+
+	self assertEmpty: report changesToCheck.
+	self assert: (report contents includesSubstring: 'ChanelTestEmptyAssertionsCleaner: 1 changed')
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testDenyEmptyUnknownFromAClassOfThePackageIsToCheck [
+	"`denyEmpty:` sends `isNotEmpty` to the value before Pharo 12."
+
+	| report testClass |
+	testClass := self createTestCaseNamed: #ChanelReportFakeTest.
+	class compile: 'isEmpty ^ true' classified: 'testing'.
+	testClass compile: 'toCheck self deny: self items isEmpty' classified: 'helpers'.
+	(class canUnderstand: #isNotEmpty) ifTrue: [ ^ self skip ].
+
+	report := self runGroup: #tests forPharo: 11.
+
+	self assertNamesToCheck: { (testClass name , '>>#toCheck') } in: report.
+	self assert: (report contents includesSubstring: 'Classes that understand isEmpty but not isNotEmpty: ' , class name)
 ]
 
 { #category : 'tests' }

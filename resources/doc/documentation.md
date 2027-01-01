@@ -267,6 +267,8 @@ Here is the list of rewrites it will apply:
 The danger of this cleaning happens on projects working in Pharo < 7. Some of this new assertions were introduced in Pharo 7.
 You can precise the minimal Pharo version on which the project should run to avoid the application of those rules.
 
+`#assert:closeTo:` sends `#closeTo:precision:` to the value, and not `#closeTo:`. The test fails if the value is an instance of a class that only implements `#closeTo:`. The [report](#clean-by-groups-and-get-a-report) marks the changes with `CHECK` when a class like this is in the cleaned packages, or in a library that the cleaned code uses.
+
 ### Clean protocols
 
 *Cleaner:* `ChanelProtocolsCleaner`
@@ -715,6 +717,8 @@ Here is the list of rewrites it will apply:
 *Warnings:*
 The danger of this cleaning happens on projects working in Pharo < 8. Some of this new assertions were introduced in Pharo 8.
 You can precise the minimal Pharo version on which the project should run to avoid the application of those rules.
+
+Before Pharo 12, `#denyEmpty:` sends `#isNotEmpty` to the value, and not `#isEmpty`. The test fails if the value is an instance of a class that only implements `#isEmpty`. The [report](#clean-by-groups-and-get-a-report) marks the changes with `CHECK` when a class like this is in the cleaned packages, or in a library that the cleaned code uses.
 
 ### Remove useless nodes from AST
 

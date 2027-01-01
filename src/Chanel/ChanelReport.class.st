@@ -178,6 +178,15 @@ ChanelReport >> currentStates [
 	^ currentStates
 ]
 
+{ #category : 'printing' }
+ChanelReport >> describeClassesImplementing: aSelector withoutUnderstanding: anotherSelector on: aStream [
+	"Write the names of the reachable classes on which a cleaning that replaces the first message by the second one fails."
+
+	(self classesImplementing: aSelector withoutUnderstanding: anotherSelector) ifNotEmpty: [ :classes |
+			aStream << 'Classes that understand ' << aSelector << ' but not ' << anotherSelector << ': ' << (', ' join: (classes collect: #name) asArray sorted).
+			aStream lf ]
+]
+
 { #category : 'running' }
 ChanelReport >> failureOf: aCleanerClass [
 	"Run the cleaner and return the description of its error, or nil. An error should not lose the report of the other cleaners."
@@ -252,6 +261,12 @@ ChanelReport >> methodStates [
 				reject: #isFromTrait
 				thenDo: [ :method | states at: method printString put: (ChanelMethodState on: method) ] ].
 	^ states
+]
+
+{ #category : 'accessing' }
+ChanelReport >> minimalPharoVersion [
+
+	^ minimalPharoVersion
 ]
 
 { #category : 'accessing' }
