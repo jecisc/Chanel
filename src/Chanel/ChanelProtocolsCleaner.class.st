@@ -14,7 +14,7 @@ Find more in `self methodsInSpecificProtocolMap`, `self classSideMethodsInSpecif
 
 For example I'll update initialize-release to initialization. Find more in `self protocolsToCleanMap`.
 
-**I'll ensure tests are in a protocl starting with ""test""**
+**I'll ensure tests are in the protocol ""tests"", or in a longer one starting with ""test""**
 
 **I'll ensure the other methods of test cases are not in a protocol of tests**
 
@@ -128,7 +128,7 @@ ChanelProtocolsCleaner >> cleanCloseProtocolsOf: methods [
 ChanelProtocolsCleaner >> ensureTestMethodsAreInRightProtocol: methods [
 
 	methods
-		select: [ :method | method isTestMethod and: [ (method protocolName beginsWith: 'test') not ] ]
+		select: [ :method | method isTestMethod and: [ (method protocolName beginsWith: 'test') not or: [ method protocolName = 'test' ] ] ]
 		thenDo: [ :method | method ensureProtocol: #tests ]
 ]
 

@@ -289,13 +289,13 @@ On the class side, `#initialize` and `#reset` should be in `#'class initializati
 - Can be applied on instance and class side.
 - The method selector need to be present in  `ChanelProtocolsCleaner testMethodsInSpecificProtocolMap`.
 
-**Chanel ensure that tests are in a protocol starting with `test`.**
+**Chanel ensure that tests are in the protocol `tests`, or in a longer one starting with `test`, such as `test - protocols`.**
 
 *Conditions for the cleanings to by applied:*
 - Cleaned methods needs to be in a subclass of TestCase.
 - Cleaned methods should not be extensions.
 - The method should have no argument and start with `test` or `should`.
-- The protocol of the method does not start with `test`.
+- The protocol of the method is `test`, or does not start with `test`.
 
 **Chanel moves the other methods of test cases from the protocols of tests to `helpers`. For example, `#assertPoint:` should not be in `tests`.**
 
