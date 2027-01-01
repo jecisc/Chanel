@@ -85,7 +85,7 @@ ChanelManualChecksTest >> testAbstractMethodNotImplemented [
 	^ self subclassResponsibility'.
 	self markAbstract: class.
 	subclass := self createSubclass: 'Concrete'.
-	self assert: self checks abstractMethodsNotImplemented asArray equals: { (subclass name , '>>#foo') }.
+	self assert: self checks abstractMethodsNotImplemented asArray equals: { (subclass name , ' [#foo]') }.
 
 	subclass compile: 'foo
 	^ 1'.
@@ -101,7 +101,7 @@ ChanelManualChecksTest >> testAbstractMethodNotImplementedOnClassSide [
 	self markAbstract: class.
 	subclass := self createSubclass: 'Concrete'.
 
-	self assert: self checks abstractMethodsNotImplemented asArray equals: { (subclass name , ' class>>#foo') }
+	self assert: self checks abstractMethodsNotImplemented asArray equals: { (subclass name , ' class [#foo]') }
 ]
 
 { #category : 'tests' }
@@ -113,6 +113,21 @@ ChanelManualChecksTest >> testAbstractMethodOutsideOfTesting [
 		classified: 'accessing'.
 
 	self assert: self checks methodsOutsideOfTesting asArray equals: { (class name , '>>#isFoo [accessing]') }
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testAbstractMethodsNotImplementedAreGroupedByClass [
+
+	| subclass |
+	class
+		compile: 'foo
+	^ self subclassResponsibility';
+		compile: 'bar: anObject
+	^ self subclassResponsibility'.
+	self markAbstract: class.
+	subclass := self createSubclass: 'Concrete'.
+
+	self assert: self checks abstractMethodsNotImplemented asArray equals: { (subclass name , ' [#bar:, #foo]') }
 ]
 
 { #category : 'tests' }

@@ -53,13 +53,17 @@ ChanelManualChecks >> abstractMethodsNotDeclared [
 
 { #category : 'checks - abstraction' }
 ChanelManualChecks >> abstractMethodsNotImplemented [
-	"Return the abstract methods that a class without subclasses inherits and does not implement, with the class that should implement them."
+	"Return each class without subclasses that inherits abstract methods and does not implement them, with the names of these methods."
 
 	^ (self classesMissingAbstractMethods reject: [ :class | self looksAbstract: class ]) flatCollect: [ :class |
-			  (self abstractMethodsOf: class) collect: [ :method |
-					  self nameOf: method selector in: (method methodClass isMeta
-							   ifTrue: [ class class ]
-							   ifFalse: [ class ]) ] ]
+			  | methods |
+			  methods := self abstractMethodsOf: class.
+			  {
+				  class.
+				  class class } flatCollect: [ :side |
+					  self resultFor: side with: (methods
+							   select: [ :method | method methodClass isMeta = side isMeta ]
+							   thenCollect: [ :method | method selector printString ]) ] ]
 ]
 
 { #category : 'private' }
@@ -184,10 +188,7 @@ ChanelManualChecks >> commentedClasses [
 ChanelManualChecks >> commentedClassesWith: aBlock [
 	"Return the name of each class with a comment for which the block returns names, followed by these names."
 
-	^ self commentedClasses flatCollect: [ :class |
-			  (aBlock value: class)
-				  ifEmpty: [ #(  ) ]
-				  ifNotEmpty: [ :names | { (class name , ' [' , (', ' join: names asArray sort) , ']') } ] ]
+	^ self commentedClasses flatCollect: [ :class | self resultFor: class with: (aBlock value: class) ]
 ]
 
 { #category : 'accessing' }
@@ -345,6 +346,15 @@ ChanelManualChecks >> packagesWithoutComment [
 	^ packages
 		  reject: [ :package | self hasComment: package ]
 		  thenCollect: [ :package | package name ]
+]
+
+{ #category : 'private' }
+ChanelManualChecks >> resultFor: aClass with: aCollectionOfNames [
+	"Return a collection with the name of the class followed by the names. It is empty if there are no names."
+
+	^ aCollectionOfNames
+		  ifEmpty: [ #(  ) ]
+		  ifNotEmpty: [ :names | { (aClass name , ' [' , (', ' join: names asArray sort) , ']') } ]
 ]
 
 { #category : 'testing' }
