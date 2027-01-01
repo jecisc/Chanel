@@ -174,6 +174,45 @@ ChanelManualChecksTest >> testClassCommentWithNameOfPragma [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testClassCommentWithRemovedVariables [
+
+	class addInstVarNamed: 'chanelFirst'.
+	(self createSubclass: 'One') comment: 'I speak about my state.
+
+Note: this is not a variable.
+
+## Variables
+
+Only some of them matter.
+
+### Instance variables
+
+- **chanelFirst** (`Object`): an inherited one.
+- **chanelRemoved** (`Collection of Object`): one that does not exist anymore.
+- chanelOther: another one.
+
+## Usage
+
+- size: not a variable.'.
+	self assert: self checks classCommentsWithRemovedVariables asArray equals: { (class name , 'One [chanelOther, chanelRemoved]') }
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testClassCommentWithRemovedVariablesInOldFormat [
+
+	class addInstVarNamed: 'chanelFirst'.
+	class comment: 'I am a class.
+
+Instance Variables
+	chanelFirst:		<Object>
+	chanelRemoved:		<Object>
+
+chanelRemoved
+	- the one that does not exist anymore'.
+	self assert: self checks classCommentsWithRemovedVariables asArray equals: { (class name , ' [chanelRemoved]') }
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testClassCommentWithUnknownNames [
 
 	class comment: 'I replace ChanelMissingClass and I send #chanelmissing and chanelMissingMessage: to it.'.

@@ -75,6 +75,12 @@ ChanelManualChecks >> abstractMethodsOf: aClass [
 		  aClass class } flatCollect: [ :side | (side allSelectors collect: [ :selector | side lookupSelector: selector ] as: Array) select: [ :method | method isSubclassResponsibility ] ]
 ]
 
+{ #category : 'private' }
+ChanelManualChecks >> allVariableNamesOf: aClass [
+
+	^ aClass allInstVarNames , aClass class allInstVarNames , aClass allClassVarNames asArray
+]
+
 { #category : 'testing' }
 ChanelManualChecks >> canContainTestingMethods: aProtocolName [
 	"A method is private on purpose, so it can stay there. The helpers of the tests too."
@@ -90,6 +96,7 @@ ChanelManualChecks >> checks [
 		  ('Classes without comment' -> self classesWithoutComment).
 		  ('Class comments with unknown names' -> self classCommentsWithUnknownNames).
 		  ('Class comments without some of the variables' -> self classCommentsWithoutSomeVariables).
+		  ('Class comments with variables that do not exist' -> self classCommentsWithRemovedVariables).
 		  ('Classes with the same comment' -> self classesWithSameComment).
 		  ('Packages without comment' -> self packagesWithoutComment).
 		  ('Classes at the root of their package' -> self classesAtPackageRoot).
@@ -101,6 +108,16 @@ ChanelManualChecks >> checks [
 		  ('Abstract methods not implemented' -> self abstractMethodsNotImplemented).
 		  ('Abstract methods not declared' -> self abstractMethodsNotDeclared).
 		  ('Variables used only by accessors without senders' -> self variablesOnlyInUnsentAccessors) }
+]
+
+{ #category : 'checks - documentation' }
+ChanelManualChecks >> classCommentsWithRemovedVariables [
+	"Return the classes whose comment describes variables that neither the class nor its superclasses have."
+
+	^ self commentedClassesWith: [ :class |
+			  | variables |
+			  variables := self allVariableNamesOf: class.
+			  (self variablesDescribedIn: class comment) reject: [ :name | variables includes: name ] ]
 ]
 
 { #category : 'checks - documentation' }
@@ -285,6 +302,13 @@ ChanelManualChecks >> isSent: aSelector [
 	^ (self sentSelectors includes: aSelector) or: [ aSelector senders isNotEmpty ]
 ]
 
+{ #category : 'testing' }
+ChanelManualChecks >> isTitle: aLine [
+	"Return true for a title of Microdown, or for the title of the variables in the old template of Pharo."
+
+	^ (aLine matchesRegex: '#+ .*') or: [ aLine matchesRegexIgnoringCase: '((shared|instance|class|class.instance) )?variables\:?' ]
+]
+
 { #category : 'private' }
 ChanelManualChecks >> knownNames [
 	"The names of the packages are here because a comment often names the project of a package, such as SUnit."
@@ -417,15 +441,42 @@ ChanelManualChecks >> testingMethodsWithoutBoolean [
 ChanelManualChecks >> unknownNamesInCommentOf: aClass [
 
 	| variables names |
-	variables := aClass allInstVarNames , aClass class allInstVarNames , aClass allClassVarNames asArray.
+	variables := self allVariableNamesOf: aClass.
 	names := (aClass comment allRegexMatches: '#?[A-Za-z][A-Za-z0-9:]*') asSet select: [ :name | self looksLikeCode: name ].
 	^ (names collect: [ :name | name withoutPrefix: '#' ]) reject: [ :name | (variables includes: (name withoutSuffix: ':')) or: [ self isKnownName: name ] ]
+]
+
+{ #category : 'private' }
+ChanelManualChecks >> variableDescribedBy: aLine [
+	"Return the name of the variable that the line describes, or nil. The line is an item such as `- **name** (`Type`): role` or `- name: role`, or comes from the old template of Pharo, such as `name: <Type>`."
+
+	#( '(-|\*) +[*`]*([A-Za-z_][A-Za-z0-9_]*)[*`]*( *\(.*\))? *\:.*' '(\**)([A-Za-z_][A-Za-z0-9_]*)\s*\:\s*<.*' ) do: [ :expression |
+			| matcher |
+			matcher := expression asRegex.
+			(matcher matches: aLine) ifTrue: [ ^ matcher subexpression: 3 ] ].
+	^ nil
 ]
 
 { #category : 'private' }
 ChanelManualChecks >> variableNamesOf: aClass [
 
 	^ aClass instVarNames , aClass class instVarNames , aClass classVarNames
+]
+
+{ #category : 'private' }
+ChanelManualChecks >> variablesDescribedIn: aComment [
+	"Return the names that the parts of the comment about variables describe."
+
+	| names isAboutVariables |
+	names := OrderedCollection new.
+	isAboutVariables := false.
+	aComment linesDo: [ :untrimmedLine |
+			| line |
+			line := untrimmedLine trimBoth.
+			(self isTitle: line)
+				ifTrue: [ isAboutVariables := line includesSubstring: 'variables' caseSensitive: false ]
+				ifFalse: [ isAboutVariables ifTrue: [ (self variableDescribedBy: line) ifNotNil: [ :name | names add: name ] ] ] ].
+	^ names
 ]
 
 { #category : 'checks - variables' }

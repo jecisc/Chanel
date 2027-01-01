@@ -183,6 +183,7 @@ Abstract methods not implemented (1): MyNode [#accept:]
 | Classes without comment | All the classes and traits, except the test classes |
 | Class comments with unknown names | The class comments that name something that is not a class, a method, a pragma, a variable or a project of the image, with these names. A word is a name if it begins with `#` or has an uppercase letter inside |
 | Class comments without some of the variables | The class comments that speak about variables but miss some of them, with the missing ones |
+| Class comments with variables that do not exist | The class comments that describe, in a part about variables, some that neither the class nor its superclasses have, with their names |
 | Classes with the same comment | The classes whose comment is the same as the one of another class, except the test classes. It is often a copy that nobody updated |
 | Packages without comment | The packages whose manifest has no comment, or only the default one of Pharo, except the baselines |
 | Classes at the root of their package | The classes without a package tag, except the baselines |
