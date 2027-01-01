@@ -34,6 +34,19 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testClassRemoveMetho
 ]
 
 { #category : 'tests' }
+ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveEqualityOfAClassThatRedefinesHash [
+
+	superClass compile: '= anObject ^ self name = anObject name'.
+	class
+		compile: '= anObject ^ self name = anObject name';
+		compile: 'hash ^ 2'.
+
+	self runCleaner.
+
+	self assert: (class localSelectors includes: #=)
+]
+
+{ #category : 'tests' }
 ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveExtensionOfOtherPackage [
 
 	superClass compile: 'method
@@ -47,6 +60,19 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveExt
 	self runCleaner.
 
 	self assert: (class localSelectors includes: #method)
+]
+
+{ #category : 'tests' }
+ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveHashOfAClassThatRedefinesEquality [
+
+	superClass compile: 'hash ^ 2'.
+	class
+		compile: '= anObject ^ self name = anObject name';
+		compile: 'hash ^ 2'.
+
+	self runCleaner.
+
+	self assert: (class localSelectors includes: #hash)
 ]
 
 { #category : 'tests' }
@@ -150,6 +176,21 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testDoesNotRemoveNot
 
 	self assert: (superClass localSelectors includes: #method).
 	self assert: (class localSelectors includes: #method)
+]
+
+{ #category : 'tests' }
+ChanelRemoveMethodsWithEquivalentInSuperClassCleanerTest >> testRemoveEqualityAndHashWithEquivalentsInSuperClass [
+
+	{
+		superClass.
+		class } do: [ :aClass |
+			aClass
+				compile: '= anObject ^ self name = anObject name';
+				compile: 'hash ^ 2' ].
+
+	self runCleaner.
+
+	self assertEmpty: class localSelectors
 ]
 
 { #category : 'tests' }

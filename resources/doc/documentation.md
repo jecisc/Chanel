@@ -267,6 +267,8 @@ Here is the list of rewrites it will apply:
 The danger of this cleaning happens on projects working in Pharo < 7. Some of this new assertions were introduced in Pharo 7.
 You can precise the minimal Pharo version on which the project should run to avoid the application of those rules.
 
+`#assert:closeTo:` sends `#closeTo:precision:` to the value, and not `#closeTo:`. The test fails if the value is an instance of a class that only implements `#closeTo:`. The [report](#clean-by-groups-and-get-a-report) marks the changes with `CHECK` when a class like this is in the cleaned packages, or in a library that the cleaned code uses.
+
 ### Clean protocols
 
 *Cleaner:* `ChanelProtocolsCleaner`
@@ -672,6 +674,7 @@ If a methods has an equivalent method of the same name in a super class, Chanel 
 - The overriden method as the same AST than the overriding method.
 - The method should not send a message to `super`. The lookup of a super send does not start at the same class in the two methods, so they are not equivalent.
 - The method should not be `#initialize` on the class side. When Pharo loads a package, it sends this message only to the classes that define the method themselves.
+- The method should not be `#=` or `#hash` when the class, or one between it and the super class, redefines the other one. These two methods must be redefined together.
 
 *Warnings:*
 The comments are not compared. If the removed method had its own comment, it is lost.
@@ -715,6 +718,8 @@ Here is the list of rewrites it will apply:
 *Warnings:*
 The danger of this cleaning happens on projects working in Pharo < 8. Some of this new assertions were introduced in Pharo 8.
 You can precise the minimal Pharo version on which the project should run to avoid the application of those rules.
+
+Before Pharo 12, `#denyEmpty:` sends `#isNotEmpty` to the value, and not `#isEmpty`. The test fails if the value is an instance of a class that only implements `#isEmpty`. The [report](#clean-by-groups-and-get-a-report) marks the changes with `CHECK` when a class like this is in the cleaned packages, or in a library that the cleaned code uses.
 
 ### Remove useless nodes from AST
 
@@ -887,6 +892,7 @@ Chanel remove some unecessary call to `not` to make code easier to read. Here is
 *Conditions for the cleanings to by applied:*
 - Can be applied on any classes and traits.
 - A pattern from the list above match.
+- `self assert:` is replaced by `self deny:` only if the class of the method understands `#deny:`. `Object` understands `#assert:` but not `#deny:`.
 - Does not apply if the application of the pattern would cause an infinit loop. For example it will **not** rewrite:
 
 ```Smalltalk

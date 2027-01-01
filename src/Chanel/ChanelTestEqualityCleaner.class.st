@@ -44,10 +44,28 @@ Class {
 	#tag : 'Cleaners'
 }
 
+{ #category : 'reporting' }
+ChanelTestEqualityCleaner class >> describeWorkLeftIn: aReport on: aStream [
+
+	(aReport hasChangesToCheckFrom: { self }) ifTrue: [ aReport describeClassesImplementing: #closeTo: withoutUnderstanding: #closeTo:precision: on: aStream ]
+]
+
 { #category : 'accessing' }
 ChanelTestEqualityCleaner class >> group [
 
 	^ #tests
+]
+
+{ #category : 'reporting' }
+ChanelTestEqualityCleaner class >> reasonToCheck: aMethodChange in: aReport [
+	"`assert:closeTo:` sends `closeTo:precision:` to the value, and not `closeTo:`."
+
+	| hasCloseTo |
+	hasCloseTo := aMethodChange oldState messages anySatisfy: [ :message |
+		              (#( #assert: #deny: ) includes: message selector) and: [ message arguments first isMessage and: [ message arguments first selector = #closeTo: ] ] ].
+	^ (hasCloseTo and: [ (aReport classesImplementing: #closeTo: withoutUnderstanding: #closeTo:precision:) isNotEmpty ])
+		  ifTrue: [ 'the receiver can be an instance of a class that does not understand the new message' ]
+		  ifFalse: [ nil ]
 ]
 
 { #category : 'accessing' }

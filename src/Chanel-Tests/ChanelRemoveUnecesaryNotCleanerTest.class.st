@@ -27,41 +27,71 @@ ChanelRemoveUnecesaryNotCleanerTest >> setUp [
 
 { #category : 'tests' }
 ChanelRemoveUnecesaryNotCleanerTest >> testAssertEquals2NotNotReplacedForPharo6 [
+
+	class := self createDefaultTestClass.
 	self deny: 'self assert: self toto not equals: self tata' isRewrittenForPharo: 6
 ]
 
 { #category : 'tests' }
 ChanelRemoveUnecesaryNotCleanerTest >> testAssertEqualsNot [
+
+	class := self createDefaultTestClass.
 	self assert: 'self assert: self toto equals: self tata not' isRewrittenAs: 'self deny: self toto equals: self tata'
 ]
 
 { #category : 'tests' }
 ChanelRemoveUnecesaryNotCleanerTest >> testAssertEqualsNot2 [
+
+	class := self createDefaultTestClass.
 	self assert: 'self assert: self toto not equals: self tata' isRewrittenAs: 'self deny: self toto equals: self tata'
 ]
 
 { #category : 'tests' }
 ChanelRemoveUnecesaryNotCleanerTest >> testAssertEqualsNotNotReplacedForPharo6 [
+
+	class := self createDefaultTestClass.
 	self deny: 'self assert: self toto equals: self tata not' isRewrittenForPharo: 6
 ]
 
 { #category : 'tests' }
 ChanelRemoveUnecesaryNotCleanerTest >> testAssertNot [
+
+	class := self createDefaultTestClass.
+	self assert: 'self assert: self toto not' isRewrittenAs: 'self deny: self toto'
+]
+
+{ #category : 'tests' }
+ChanelRemoveUnecesaryNotCleanerTest >> testAssertNotIsKeptInAClassThatDoesNotUnderstandDeny [
+	"Object understands #assert: but not #deny:."
+
+	self denyIsRewritten: 'self assert: self toto not'
+]
+
+{ #category : 'tests' }
+ChanelRemoveUnecesaryNotCleanerTest >> testAssertNotIsRewrittenInAClassThatUnderstandsDeny [
+
+	class compile: 'deny: aBoolean self assert: aBoolean not description: String empty' classified: 'asserting'.
 	self assert: 'self assert: self toto not' isRewrittenAs: 'self deny: self toto'
 ]
 
 { #category : 'tests' }
 ChanelRemoveUnecesaryNotCleanerTest >> testDenyEqualsNot [
+
+	class := self createDefaultTestClass.
 	self assert: 'self deny: self toto equals: self tata not' isRewrittenAs: 'self assert: self toto equals: self tata'
 ]
 
 { #category : 'tests' }
 ChanelRemoveUnecesaryNotCleanerTest >> testDenyEqualsNot2 [
+
+	class := self createDefaultTestClass.
 	self assert: 'self deny: self toto not equals: self tata' isRewrittenAs: 'self assert: self toto equals: self tata'
 ]
 
 { #category : 'tests' }
 ChanelRemoveUnecesaryNotCleanerTest >> testDenyNot [
+
+	class := self createDefaultTestClass.
 	self assert: 'self deny: self toto not' isRewrittenAs: 'self assert: self toto'
 ]
 

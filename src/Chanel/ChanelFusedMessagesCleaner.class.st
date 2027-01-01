@@ -21,10 +21,7 @@ Class {
 ChanelFusedMessagesCleaner class >> describeWorkLeftIn: aReport on: aStream [
 
 	(aReport hasChangesToCheckFrom: { self }) ifFalse: [ ^ self ].
-	self fusedSelectors keys asArray sorted do: [ :selector |
-			(self partialCollectionClassesFor: selector in: aReport) ifNotEmpty: [ :classes |
-					aStream << 'Classes that understand ' << (self fusedSelectors at: selector) << ' but not ' << selector << ': ' << (', ' join: (classes collect: #name) asArray sorted).
-					aStream lf ] ]
+	self fusedSelectors keys asArray sorted do: [ :selector | aReport describeClassesImplementing: (self fusedSelectors at: selector) withoutUnderstanding: selector on: aStream ]
 ]
 
 { #category : 'accessing' }
