@@ -173,7 +173,7 @@ For example:
 ```
 Classes without comment (1): MyScanner
 Classes at the root of their package (2): MyParser, MyScanner
-Abstract methods not implemented (1): MyNode>>#accept:
+Abstract methods not implemented (1): MyNode [#accept:]
 ```
 
 | Check | What it lists |
@@ -188,7 +188,8 @@ Abstract methods not implemented (1): MyNode>>#accept:
 | Methods in the protocol testing that do not return a boolean | The methods of `testing` that return a literal other than a boolean, such as a number. The overrides in the protocol of the method they override are not listed |
 | Classes not marked abstract | The classes that have abstract methods, and that define one of them or have subclasses, but whose `#isAbstract` returns false |
 | Methods isAbstract that are always false | The class-side methods `#isAbstract` that use `self class`. It is a metaclass there, so it is never equal to the class |
-| Abstract methods not implemented | The abstract methods that a class without subclasses inherits and does not implement |
+| Methods isAbstract that compare with another class | The class-side methods `#isAbstract` that compare the class with others, but not with itself. It is often left from a copy or a rename |
+| Abstract methods not implemented | The classes without subclasses that do not implement some of the abstract methods they inherit, with these methods |
 | Abstract methods not declared | The methods that all the direct subclasses of a class implement (two or more), but that the class does not understand. The methods that come from a trait are not listed |
 | Variables used only by accessors without senders | The variables that only their own accessors use, when nothing in the image sends these accessors. Another project can still use them |
 

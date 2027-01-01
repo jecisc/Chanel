@@ -85,7 +85,7 @@ ChanelManualChecksTest >> testAbstractMethodNotImplemented [
 	^ self subclassResponsibility'.
 	self markAbstract: class.
 	subclass := self createSubclass: 'Concrete'.
-	self assert: self checks abstractMethodsNotImplemented asArray equals: { (subclass name , '>>#foo') }.
+	self assert: self checks abstractMethodsNotImplemented asArray equals: { (subclass name , ' [#foo]') }.
 
 	subclass compile: 'foo
 	^ 1'.
@@ -101,7 +101,7 @@ ChanelManualChecksTest >> testAbstractMethodNotImplementedOnClassSide [
 	self markAbstract: class.
 	subclass := self createSubclass: 'Concrete'.
 
-	self assert: self checks abstractMethodsNotImplemented asArray equals: { (subclass name , ' class>>#foo') }
+	self assert: self checks abstractMethodsNotImplemented asArray equals: { (subclass name , ' class [#foo]') }
 ]
 
 { #category : 'tests' }
@@ -113,6 +113,21 @@ ChanelManualChecksTest >> testAbstractMethodOutsideOfTesting [
 		classified: 'accessing'.
 
 	self assert: self checks methodsOutsideOfTesting asArray equals: { (class name , '>>#isFoo [accessing]') }
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testAbstractMethodsNotImplementedAreGroupedByClass [
+
+	| subclass |
+	class
+		compile: 'foo
+	^ self subclassResponsibility';
+		compile: 'bar: anObject
+	^ self subclassResponsibility'.
+	self markAbstract: class.
+	subclass := self createSubclass: 'Concrete'.
+
+	self assert: self checks abstractMethodsNotImplemented asArray equals: { (subclass name , ' [#bar:, #foo]') }
 ]
 
 { #category : 'tests' }
@@ -233,6 +248,57 @@ ChanelManualChecksTest >> testIsAbstractMethodAlwaysFalse [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testIsAbstractMethodComparingAnotherClass [
+
+	| subclass |
+	subclass := self createSubclass: 'Renamed'.
+	#( '^ self = ' '^ self == ' '^ self name = #' '^ super isAbstract or: [ self = ' ) do: [ :start |
+			| end |
+			end := (start includes: $[)
+				       ifTrue: [ ' ]' ]
+				       ifFalse: [ '' ].
+			subclass class compile: 'isAbstract
+	' , start , class name , end.
+			self assert: self checks isAbstractMethodsComparingAnotherClass asArray equals: { (subclass name , ' class>>#isAbstract') }.
+
+			subclass class compile: 'isAbstract
+	' , start , subclass name , end.
+			self assertEmpty: self checks isAbstractMethodsComparingAnotherClass ]
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testIsAbstractMethodComparingNameOfClass [
+
+	| subclass |
+	subclass := self createSubclass: 'Renamed'.
+	subclass class compile: 'isAbstract
+	^ self name = ' , subclass name , ' name'.
+	self assertEmpty: self checks isAbstractMethodsComparingAnotherClass.
+
+	subclass class compile: 'isAbstract
+	^ self name = ' , class name , ' name'.
+	self assert: self checks isAbstractMethodsComparingAnotherClass asArray equals: { (subclass name , ' class>>#isAbstract') }
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testIsAbstractMethodComparingSeveralClasses [
+
+	| subclass |
+	subclass := self createSubclass: 'Abstract'.
+	class class compile: 'isAbstract
+	^ self = ' , class name , ' or: [ self = ' , subclass name , ' ]'.
+	self assertEmpty: self checks isAbstractMethodsComparingAnotherClass
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testIsAbstractMethodComparingSomethingElse [
+
+	class class compile: 'isAbstract
+	^ self = self someClass'.
+	self assertEmpty: self checks isAbstractMethodsComparingAnotherClass
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testManifestIsIgnored [
 
 	package packageComment: 'I have a comment'.
@@ -310,6 +376,13 @@ ChanelManualChecksTest >> testOverrideInProtocolOfOverriddenMethodCanBeOutsideOf
 ChanelManualChecksTest >> testPackageWithDefaultComment [
 
 	package packageComment: TheManifestBuilder manifestClassComment.
+	self assert: self checks packagesWithoutComment asArray equals: { package name }
+]
+
+{ #category : 'tests' }
+ChanelManualChecksTest >> testPackageWithOldDefaultComment [
+
+	package packageComment: 'I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser'.
 	self assert: self checks packagesWithoutComment asArray equals: { package name }
 ]
 
