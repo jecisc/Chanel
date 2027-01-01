@@ -674,6 +674,7 @@ If a methods has an equivalent method of the same name in a super class, Chanel 
 - The overriden method as the same AST than the overriding method.
 - The method should not send a message to `super`. The lookup of a super send does not start at the same class in the two methods, so they are not equivalent.
 - The method should not be `#initialize` on the class side. When Pharo loads a package, it sends this message only to the classes that define the method themselves.
+- The method should not be `#=` or `#hash` when the class, or one between it and the super class, redefines the other one. These two methods must be redefined together.
 
 *Warnings:*
 The comments are not compared. If the removed method had its own comment, it is lost.

@@ -7,6 +7,8 @@ I am a cleaner removing methods overriding another method with exactly the same 
 I keep the methods sending a message to super, because the behavior changes if they are executed only once.
 
 I keep `initialize` on the class side, because Pharo sends it at load only to the classes that define it themselves.
+
+I keep `=` and `hash` when the other one is redefined, because they must be redefined together.
 "
 Class {
 	#name : 'ChanelRemoveMethodsWithEquivalentInSuperClassCleaner',
@@ -53,5 +55,21 @@ ChanelRemoveMethodsWithEquivalentInSuperClassCleaner >> hasEquivalentInSuperClas
 	| overridenMethod |
 	aMethod methodClass superclass ifNil: [ ^ false ].
 	overridenMethod := (aMethod methodClass superclass lookupSelector: aMethod selector) ifNil: [ ^ false ].
+	(self isPairOf: aMethod redefinedSince: overridenMethod methodClass) ifTrue: [ ^ false ].
 	^ aMethod ast = overridenMethod ast and: [ aMethod sendNodes noneSatisfy: #isSuperSend ]
+]
+
+{ #category : 'testing' }
+ChanelRemoveMethodsWithEquivalentInSuperClassCleaner >> isPairOf: aMethod redefinedSince: aClass [
+	"`=` and `hash` must be redefined together. Return true if the method is one of them and if the other one is not the same in the class of the method and in the superclass that I receive."
+
+	| pairSelector pairMethod |
+	(#( #= #hash ) includes: aMethod selector) ifFalse: [ ^ false ].
+	pairSelector := aMethod selector = #hash
+		                ifTrue: [ #= ]
+		                ifFalse: [ #hash ].
+	pairMethod := (aMethod methodClass lookupSelector: pairSelector) ifNil: [ ^ false ].
+	^ (aClass lookupSelector: pairSelector)
+		  ifNil: [ true ]
+		  ifNotNil: [ :inheritedMethod | pairMethod ast ~= inheritedMethod ast ]
 ]
