@@ -142,10 +142,10 @@ For example:
 ChanelNilEqualitySimplifierCleaner: 1 changed
 ChanelRemoveUnecesaryNotCleaner: 2 changed
 	CHECK 1, the comparison can receive Float nan: MyClass>>#isSmall
-Old and new code of the changes to check: /path/of/the/image/chanel-expressions.txt
+Code of the changes to check, and names of the changed methods: /path/of/the/image/chanel-expressions.txt
 ```
 
-The file also gives the old and new protocols of the methods that moved.
+The file starts with the changes to check: their old and new code, and the old and new protocols of the methods that moved. Then it names all the methods that each cleaner changed or removed. Read these names to find a change that looks wrong, even if the report did not mark it.
 
 If a cleaner fails, the report gives its error after `FAILED`, and the other cleaners still run. The changes that the cleaner made before its error are in the report.
 

@@ -51,7 +51,7 @@ When the user wants only some of these cleanings, run only their groups. If the 
 
 ## 3. Check the report
 
-When there are changes to check, the report ends with the path of a file with their old and new code. Read this file, not the whole diff. For each `CHECK`, keep the change or put the old code back.
+The report ends with the path of a file. Read this file, not the whole diff: it starts with the old and new code of the changes to check, then names the methods that each cleaner changed or removed. For each `CHECK`, keep the change or put the old code back.
 
 | Reason in the report | Put the old code back when |
 |---|---|

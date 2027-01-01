@@ -20,7 +20,7 @@ I run the default cleaners of one group on packages, and I report the changes th
 - **currentStates** (`Dictionary of String to ChanelMethodState`): the methods after the last cleaner that ran, by name.
 - **reachableClasses** (`Set of Class`): the classes, on both sides, whose instances the cleaned code can receive. They come from the packages to clean and from the packages of the classes that the code references.
 - **partialCollectionClasses** (`Set of Class`): the reachable classes that check emptiness, but do not understand all the messages that the cleaners can introduce.
-- **file** (`FileReference`): the file with the changes to check. It is `nil` when there is nothing to check, or when the file was not written.
+- **file** (`FileReference`): the file with the code of the changes to check and the names of the changed methods. It is `nil` when no method changed, or when the file was not written.
 "
 Class {
 	#name : 'ChanelReport',
@@ -114,7 +114,22 @@ ChanelReport >> contents [
 			  cleanerReports do: [ :cleanerReport | cleanerReport contentsOn: stream ].
 			  cleanerReports do: [ :cleanerReport | cleanerReport cleaner describeWorkLeftIn: self on: stream ].
 			  file ifNotNil: [
-					  stream << 'Old and new code of the changes to check: ' << file fullName.
+					  stream << 'Code of the changes to check, and names of the changed methods: ' << file fullName.
+					  stream lf ] ]
+]
+
+{ #category : 'printing' }
+ChanelReport >> contentsOfChangedMethods [
+	"Return the names of the methods that each cleaner changed or removed."
+
+	^ String streamContents: [ :stream |
+			  (cleanerReports reject: [ :cleanerReport | cleanerReport changes isEmpty ]) do: [ :cleanerReport |
+					  stream << '## ' << cleanerReport cleaner name.
+					  stream lf.
+					  cleanerReport changes do: [ :change |
+							  stream << change name.
+							  change isRemoval ifTrue: [ stream << ' (removed)' ].
+							  stream lf ].
 					  stream lf ] ]
 ]
 
@@ -140,6 +155,23 @@ ChanelReport >> contentsOfChangesToCheck [
 					  stream lf ] ]
 ]
 
+{ #category : 'printing' }
+ChanelReport >> contentsOfFile [
+
+	^ String streamContents: [ :stream |
+			  self changesToCheck ifNotEmpty: [
+					  stream << '# Changes to check'.
+					  stream
+						  lf;
+						  lf.
+					  stream << self contentsOfChangesToCheck ].
+			  stream << '# Changed methods'.
+			  stream
+				  lf;
+				  lf.
+			  stream << self contentsOfChangedMethods ]
+]
+
 { #category : 'accessing' }
 ChanelReport >> currentStates [
 
@@ -159,7 +191,7 @@ ChanelReport >> failureOf: aCleanerClass [
 
 { #category : 'accessing' }
 ChanelReport >> file [
-	"Return the file with the changes to check, or nil if there is none."
+	"Return the file with the code of the changes to check and the names of the changed methods, or nil if no method changed."
 
 	^ file
 ]
@@ -327,11 +359,11 @@ ChanelReport >> variableNamesRemovedFrom: oldNamesByClass [
 ]
 
 { #category : 'running' }
-ChanelReport >> writeChangesToCheck [
-	"Write the changes to check in a file beside the image, because their code can be too long for the report."
+ChanelReport >> writeFile [
+	"Write the details of the changes in a file beside the image, because they can be too long for the report."
 
-	self changesToCheck ifEmpty: [ ^ self ].
+	(cleanerReports allSatisfy: [ :cleanerReport | cleanerReport changes isEmpty ]) ifTrue: [ ^ self ].
 	file := FileLocator imageDirectory asFileReference / ('chanel-' , group , '.txt').
 	file ensureDelete.
-	file writeStreamDo: [ :stream | stream nextPutAll: self contentsOfChangesToCheck ]
+	file writeStreamDo: [ :stream | stream nextPutAll: self contentsOfFile ]
 ]

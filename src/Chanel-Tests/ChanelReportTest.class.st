@@ -156,6 +156,21 @@ ChanelReportTest >> testCleanerThatFailsWithoutChangeIsNamed [
 ]
 
 { #category : 'tests' }
+ChanelReportTest >> testContentsOfChangedMethods [
+
+	| contents lines |
+	class
+		compile: 'first | temporary | ^ 1' classified: 'accessing';
+		compile: 'printOn: aStream super printOn: aStream' classified: 'printing';
+		compile: 'third ^ 3' classified: 'accessing'.
+	contents := (self runGroup: #deadCode) contentsOfChangedMethods.
+	lines := contents lines.
+	self assert: (lines at: (lines indexOf: '## ChanelMethodsOnlyCallingSuperCleaner') + 1) equals: class name , '>>#printOn: (removed)'.
+	self assert: (lines includes: class name , '>>#first').
+	self deny: (contents includesSubstring: '>>#third')
+]
+
+{ #category : 'tests' }
 ChanelReportTest >> testEmptyConditionalUnknownFromAClassOfAUsedPackageIsToCheck [
 
 	self compileInExtensionPackage: 'isEmpty ^ true'.
@@ -433,22 +448,34 @@ ChanelReportTest >> testUnusedVariableNamedInLiteralIsListed [
 ]
 
 { #category : 'tests' }
-ChanelReportTest >> testWriteChangesToCheck [
+ChanelReportTest >> testWriteFile [
 
-	| report |
-	class compile: 'toCheck #tag. ^ 1' classified: 'accessing'.
-
+	| report contents |
+	class
+		compile: 'toCheck #tag. ^ 1' classified: 'accessing';
+		compile: 'changed | temporary | ^ 1' classified: 'accessing'.
 	report := Chanel perfume: { package } group: #deadCode forPharo: Float infinity.
-
 	[
-		self assert: report file contents equals: report contentsOfChangesToCheck.
+		contents := report file contents.
+		self assert: (contents includesSubstring: report contentsOfChangesToCheck).
+		self assert: (contents includesSubstring: report contentsOfChangedMethods).
 		self assert: (report contents includesSubstring: report file fullName) ] ensure: [ report file ensureDelete ]
 ]
 
 { #category : 'tests' }
-ChanelReportTest >> testWriteNoFileWithoutChangeToCheck [
+ChanelReportTest >> testWriteFileWithoutChangeToCheck [
+
+	| report |
+	class compile: 'changed | temporary | ^ 1' classified: 'accessing'.
+	report := Chanel perfume: { package } group: #deadCode forPharo: Float infinity.
+	[
+		self assertEmpty: report changesToCheck.
+		self assert: (report file contents includesSubstring: class name , '>>#changed') ] ensure: [ report file ensureDelete ]
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testWriteNoFileWithoutChange [
 
 	class compile: 'items ^ 1' classified: 'accessing'.
-
 	self assert: (Chanel perfume: { package } group: #deadCode forPharo: Float infinity) file isNil
 ]
