@@ -588,6 +588,8 @@ This might be a problem in two rare cases:
 - `#initialize` is called by the user to reset an instance. In that case it is recommended to create a `#reset` method.
 - The assignation replaces a value set by the `#initialize` of a superclass. Without it, the variable keeps the value of the superclass.
 
+The [report](#clean-by-groups-and-get-a-report) marks the method with `CHECK` only when it finds that one of these cases is possible: the class inherits the variable, another method can assign it before the `nil`, or a method sends `#initialize` to an object that can already have values.
+
 ### Remove methods only calling super
 
 *Cleaner:* `ChanelMethodsOnlyCallingSuperCleaner`

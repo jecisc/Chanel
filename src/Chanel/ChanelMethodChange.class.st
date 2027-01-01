@@ -60,6 +60,16 @@ ChanelMethodChange >> name: aString [
 	name := aString
 ]
 
+{ #category : 'accessing' }
+ChanelMethodChange >> namesOfVariablesLosingNil [
+	"Return the names of the variables to which the old code assigned nil. In `first := second := nil`, there are two of them."
+
+	^ (oldState ast nilAssignmentNodes flatCollect: [ :assignment |
+			   (assignment allParents select: #isAssignment)
+				   add: assignment;
+				   yourself ]) collect: [ :assignment | assignment variable name ]
+]
+
 { #category : 'testing' }
 ChanelMethodChange >> needsCheck [
 

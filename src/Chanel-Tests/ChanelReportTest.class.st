@@ -13,6 +13,22 @@ ChanelReportTest >> assertNamesToCheck: aCollectionOfNames in: aReport [
 ]
 
 { #category : 'helpers' }
+ChanelReportTest >> assertNilAssignationIsNotToCheck [
+
+	| report |
+	report := self runGroup: #initialization.
+
+	self assertEmpty: report changesToCheck.
+	self deny: ((class >> #initialize) sourceCode includesSubstring: 'nil')
+]
+
+{ #category : 'helpers' }
+ChanelReportTest >> assertNilAssignationIsToCheck [
+
+	self assertNamesToCheck: { (class name , '>>#initialize') } in: (self runGroup: #initialization)
+]
+
+{ #category : 'helpers' }
 ChanelReportTest >> compileInExtensionPackage: aString [
 	"Compile a method in a class of a package that is not cleaned."
 
@@ -23,6 +39,17 @@ ChanelReportTest >> compileInExtensionPackage: aString [
 				           name: #ChanelReportLibraryFake;
 				           package: extensionPackage name ].
 	library compile: aString classified: 'testing'
+]
+
+{ #category : 'helpers' }
+ChanelReportTest >> compileInitializeWithNil [
+
+	class
+		addInstVarNamed: 'item';
+		compile: 'initialize
+	super initialize.
+	item := nil'
+		classified: 'initialization'
 ]
 
 { #category : 'helpers' }
@@ -352,6 +379,116 @@ ChanelReportTest >> testNewMessageAlreadySentToAnotherReceiverIsToCheck [
 		compile: 'toCheck self items ifEmpty: [ ^ self ]. self isEmpty ifTrue: [ self foo ] ifFalse: [ self bar ]' classified: 'accessing'.
 
 	self assertNamesToCheck: { (class name , '>>#toCheck') } in: (self runGroup: #expressions)
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNilAssignationIsNotToCheck [
+	"The accessors and the creation of instances on the class side cannot give a value to the variable before #initialize."
+
+	self compileInitializeWithNil.
+	class
+		compile: 'item ^ item ifNil: [ item := 3 ]' classified: 'accessing';
+		compile: 'item: anObject item := anObject' classified: 'accessing'.
+	class class compile: 'newItem ^ self basicNew initialize; yourself' classified: 'instance creation'.
+
+	self assertNilAssignationIsNotToCheck
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNilAssignationIsToCheckWhenACascadeFillsTheInstanceBefore [
+
+	self compileInitializeWithNil.
+	class compile: 'item: anObject item := anObject' classified: 'accessing'.
+	class class compile: 'item: anObject ^ self basicNew item: anObject; initialize; yourself' classified: 'instance creation'.
+
+	self assertNilAssignationIsToCheck
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNilAssignationIsToCheckWhenASubclassAssignsTheVariableBefore [
+
+	| subclass |
+	self compileInitializeWithNil.
+	subclass := self createSubclassOf: class named: (self defaultClassName , 'Subclass') asSymbol.
+	subclass
+		compile: 'initialize
+	item := 3.
+	super initialize'
+		classified: 'initialization'.
+
+	self assertNilAssignationIsToCheck
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNilAssignationIsToCheckWhenAnOverrideAssignsTheVariable [
+	"The #initialize of the superclass could call the override."
+
+	self compileInitializeWithNil.
+	class compile: 'printOn: aStream item := aStream' classified: 'printing'.
+
+	self assertNilAssignationIsToCheck
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNilAssignationIsToCheckWhenAnotherObjectInitializesTheInstance [
+
+	self compileInitializeWithNil.
+	class class compile: 'reset: anInstance anInstance initialize' classified: 'initialization'.
+
+	self assertNilAssignationIsToCheck
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNilAssignationIsToCheckWhenInitializeCallsAMethodAssigningTheVariable [
+
+	class
+		addInstVarNamed: 'item';
+		compile: 'initialize
+	super initialize.
+	self fillItem.
+	item := nil'
+		classified: 'initialization';
+		compile: 'fillItem item := 3' classified: 'initialization'.
+
+	self assertNilAssignationIsToCheck
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNilAssignationIsToCheckWhenInitializeGivesAnotherValue [
+
+	class
+		addInstVarNamed: 'item';
+		compile: 'initialize
+	super initialize.
+	item := 3.
+	item := nil'
+		classified: 'initialization'.
+
+	self assertNilAssignationIsToCheck
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNilAssignationIsToCheckWhenTheInstanceInitializesItself [
+
+	self compileInitializeWithNil.
+	class compile: 'reset self initialize' classified: 'initialization'.
+
+	self assertNilAssignationIsToCheck
+]
+
+{ #category : 'tests' }
+ChanelReportTest >> testNilAssignationOfAnInheritedVariableIsToCheck [
+
+	| subclass |
+	class addInstVarNamed: 'item'.
+	subclass := self createSubclassOf: class named: (self defaultClassName , 'Subclass') asSymbol.
+	subclass
+		compile: 'initialize
+	super initialize.
+	item := nil'
+		classified: 'initialization'.
+
+	self assertNamesToCheck: { (subclass name , '>>#initialize') } in: (self runGroup: #initialization)
 ]
 
 { #category : 'tests' }
