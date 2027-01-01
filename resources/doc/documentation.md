@@ -295,6 +295,14 @@ On the class side, `#initialize` and `#reset` should be in `#'class initializati
 - The method should have no argument and start with `test` or `should`.
 - The protocol of the method does not start with `test`.
 
+**Chanel moves the other methods of test cases from the protocols of tests to `helpers`. For example, `#assertPoint:` should not be in `tests`.**
+
+*Conditions for the cleanings to be applied:*
+- Cleaned methods need to be on the instance side of a subclass of TestCase.
+- Cleaned methods should not be extensions.
+- The protocol should be `test` or `tests`, alone or followed by a dash, such as `tests - layout`. It should not speak of data, fixture, help, support or utilities.
+- The method is not a test. A method without argument that has `test` in its name is not moved, because it can be a disabled test, such as `#_testParse`.
+
 **Chanel updates some protocols to follow convensions. For example it updates `#initialize-release` to `#initialization`. Find more in `ChanelProtocolsCleaner protocolsToCleanMap`.**
 
 *Conditions for the cleanings to by applied:*

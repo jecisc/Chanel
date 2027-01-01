@@ -16,12 +16,68 @@ ChanelProtocolsCleanerTest >> setUp [
 ]
 
 { #category : 'tests' }
+ChanelProtocolsCleanerTest >> testDisabledTestIsNotAHelper [
+
+	class := self createDefaultTestClass.
+	class compile: '_testMethod self fail' classified: 'tests'.
+
+	self runCleaner.
+
+	self assert: (class >> #_testMethod) protocolName equals: 'tests'
+]
+
+{ #category : 'tests' }
 ChanelProtocolsCleanerTest >> testDoesNotUpdateCloseProtocolIfAlreadyRight [
 	class compile: 'method' classified: 'instance creation'.
 
 	self runCleaner.
 
 	self assert: (class >> #method) protocolName equals: 'instance creation'
+]
+
+{ #category : 'tests' }
+ChanelProtocolsCleanerTest >> testHelpersAreNotInProtocolOfTests [
+
+	class := self createDefaultTestClass.
+	#( 'tests' 'test' 'tests - layout' ) do: [ :protocol |
+			class compile: 'helper: aNumber ^ aNumber' classified: protocol.
+
+			self runCleaner.
+
+			self assert: (class >> #helper:) protocolName equals: 'helpers' ]
+]
+
+{ #category : 'tests' }
+ChanelProtocolsCleanerTest >> testHelpersAreNotUpdatedIfExtension [
+
+	class := self createDefaultTestClass.
+	class compile: 'helper ^ 1' classified: self extensionProtocolName.
+
+	self runCleaner.
+
+	self assert: (class >> #helper) protocolName equals: self extensionProtocolName
+]
+
+{ #category : 'tests' }
+ChanelProtocolsCleanerTest >> testHelpersAreNotUpdatedIfNotInTestCase [
+
+	class compile: 'helper ^ 1' classified: 'tests'.
+
+	self runCleaner.
+
+	self assert: (class >> #helper) protocolName equals: 'tests'
+]
+
+{ #category : 'tests' }
+ChanelProtocolsCleanerTest >> testHelpersAreNotUpdatedIfTheProtocolIsNotForTests [
+
+	class := self createDefaultTestClass.
+	#( 'testing' 'test data' 'tests - fixture' 'tests - helper' ) do: [ :protocol |
+			class compile: 'helper ^ 1' classified: protocol.
+
+			self runCleaner.
+
+			self assert: (class >> #helper) protocolName equals: protocol ]
 ]
 
 { #category : 'tests' }
