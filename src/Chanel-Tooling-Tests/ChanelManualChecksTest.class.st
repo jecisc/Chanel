@@ -314,6 +314,13 @@ ChanelManualChecksTest >> testPackageWithDefaultComment [
 ]
 
 { #category : 'tests' }
+ChanelManualChecksTest >> testPackageWithOldDefaultComment [
+
+	package packageComment: 'I store metadata for this package. These meta data are used by other tools such as the SmalllintManifestChecker and the critics Browser'.
+	self assert: self checks packagesWithoutComment asArray equals: { package name }
+]
+
+{ #category : 'tests' }
 ChanelManualChecksTest >> testPackageWithoutComment [
 
 	self assert: self checks packagesWithoutComment asArray equals: { package name }.

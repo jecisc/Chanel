@@ -198,9 +198,9 @@ ChanelManualChecks >> definedClasses [
 
 { #category : 'testing' }
 ChanelManualChecks >> hasComment: aPackage [
-	"Pharo gives a comment to the manifests it creates, to ask for a real one."
+	"Pharo gives a comment to the manifests it creates. The text changed with the versions, but this sentence is in all of them."
 
-	^ aPackage packageComment isEmptyOrNil not and: [ (aPackage packageComment includesSubstring: 'Please describe the package using the class comment') not ]
+	^ aPackage packageComment isEmptyOrNil not and: [ (aPackage packageComment includesSubstring: 'These meta data are used by other tools such as the SmalllintManifestChecker') not ]
 ]
 
 { #category : 'checks - abstraction' }
